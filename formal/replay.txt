@@ -1,0 +1,102 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Each module: -j1 -M960 -DElab.async=false, 120 s limit, one process at a time
+OK Wiring.lean aaead530f5fa1259dfca24ee3dc4e62c4d0b07a71d45484267b706beb5ddb477  #print axioms: 5
+OK Hierarchy.lean 7fac9f403f50a44f79033e985072735f665e609a01cc698e6ff081ca8237dbc6  #print axioms: 4
+OK ClockCycle.lean 7e37c1a6fa20a9b3e5c18335639900318bbde53b7991bf23ec1899937c5d4bf5  #print axioms: 10
+OK Ring.lean 5dff51923e257fad60d2300a70e721d615c2b2b4539485fe96eb8ad5893d1274  #print axioms: 16
+OK Rom.lean 82bcaf10a4aca64fa5de4f04502b84ddc01998433420fb8f6d8d9cee65def10b  #print axioms: 21
+OK Guard.lean e869b3606f014984084ef0b638551d275454aa6b86aff17c730afe1a27281e2f  #print axioms: 15
+OK Bridge.lean 803067cca1368bfd3169245766b61721fc9f72dc2ee045571128d2067b9a8027  #print axioms: 6
+OK Locality.lean cde581eadb903b28f25985f8216ce719e5705e733172ea50d5203f30e73c3bac  #print axioms: 17
+OK Alphabet.lean a131cbf86745331d63bd5b22398a1c3b2a803f5c0cfa49399d91fc0f6c60ed0b  #print axioms: 12
+OK Borrow.lean f7d31285e5182198afb8fa80878c8caab3f7f5888103c15e111a5e4649a41320  #print axioms: 14
+OK Carry.lean 6338db91ed34dce63c1f7e800128a1b3a1759df0fdcbc6d06a66215f0b18d7fd  #print axioms: 35
+OK Sweep.lean 494e8c92c81abeb665dff4453c8c510ddece0b3c72dc609d207cf006fbd0e618  #print axioms: 20
+OK Suffix.lean 43c5b04fd362410550bd027369c7f0cd2b7760159ddad4dc9a9ad56b20755621  #print axioms: 14
+OK Prefix.lean 2b4f96996b9b66006070be73c0fa1013c916ac535d8e2774c18fd8f45a71f6c3  #print axioms: 16
+OK Formula.lean 01b16205be9f7e27c7cb7599dc5f4fb58084993b494da8c893f2824a5fe8c9cd  #print axioms: 9
+OK Leaf.lean 1f2af9d2f33c64b0f4404e8da5970d23e5e5d36639dfcd9cf2dde5708484b8d4  #print axioms: 6
+OK LeafHW.lean 2c164811b4bd13e695de7d5253a00962935847eb4f46bd3401f39438b64886d8  #print axioms: 4
+OK Assembler.lean 7e9986a4e44ab420cbbd9540f4cbf812f5ea3eb836c9d3d5b88e72c4338ee59c  #print axioms: 6
+OK Reduction.lean ca4733c81c28d3bfc0574b8821ffc33159e99de6822d39f3fe6978cfce3b4e1a  #print axioms: 3
+OK CarryLeaf.lean e79741d0a23c358fca48917545c5fd86d66281feba99415ce44370a890301e51  #print axioms: 19
+OK BeforeAfter.lean d8b1b4481c6c94150af0c3c880379ed25e2a43ec383c5a8d9d34bf9ee5455d1e  #print axioms: 29
+OK PhysicalRing.lean 9d50c3060111e1fcfb24dea0fddcee35a82f474c13dc09550eb949376db51a76  #print axioms: 24
+OK ClassGate.lean c0f2618b6a6ef3f25251f51820cbc91b583da07529b869109aff0be6e03b3185  #print axioms: 25
+OK Invariant.lean 47284f87880cdca1b2d49e6ea7bda2071da1ec99492f45b6309ad1b2a21c318c  #print axioms: 6
+OK Route.lean 23c79a0dd3fa15d83abbd42146b2ec5a329b7c48e754cdeca55389307aacf5e4  #print axioms: 22
+OK SeedRing.lean b66205597ce070a304b707d669451400af21af4db73a1892439c2bb131dacb3e  #print axioms: 9
+OK SeedLower.lean 9781e6384c948c9bcb8eb1bc429dc51107c28605af31df997388964f076f8a4e  #print axioms: 8
+OK MaskGate.lean c770ac3701151efa50cec6d2ef05cf47965849c00f1d1a6bcd49927270d56bee  #print axioms: 25
+OK Phase.lean ee616ca30b03915559038f366bf40267e057392c8abead2e05cb3962faf4ced8  #print axioms: 20
+OK PrefixMachine.lean 68dd670642a5b3c5be72511c448826826d32071d52657c3e248a785f3d442749  #print axioms: 14
+OK Decoder.lean 6b910cff312b232dc6b57a111b7e7d22530c381772f14fd1d96c426ade605c45  #print axioms: 11
+OK Dispatch.lean e579784dd4187767375f64e560347947aaca1594547cc5ad9a65f0747d3c8c16  #print axioms: 8
+OK PortControl.lean 78dd51ff7831db28e5a9383e8083a2a1c6ebb20c7812c66ca133217b1561bfdf  #print axioms: 5
+OK FormulaMachine.lean 3f2ebedb46d6dc3470f428e52a81db5e17b3de29506ea6e28e2ed9280f0b6af6  #print axioms: 16
+OK SuffixMachine.lean 340a37563318d4de1ad9016a863a14c246a1e67979081a961962a09062a84d01  #print axioms: 16
+OK MoveHeavy.lean d0eaa62925e61bfcd1b78c81c5c2d11584ef176a1ed7af03ea4f8a31fcb86375  #print axioms: 5
+OK PortGate.lean 7791a168a494f3599b10acecb780f9778684f3faf5b17022124f344ede59653b  #print axioms: 14
+OK RomIndex.lean 7c6c491aa47da294ab21af72a926d0663aaf77245f59bc64200c598abf3abbda  #print axioms: 23
+OK RomHW.lean afb3b77dd8ee17d4a5704f0a65a3f164f3c85116ac09d50d7cd15c533e5599e7  #print axioms: 20
+OK FixedHeavy.lean 528931e8a21e004e641fbe897d232d50e643ca55d4ac158ce7b0c8613c395113  #print axioms: 13
+OK Light.lean 71948704dc9163081097f72e6d3a993c74275532e0bb1b77754bd6dda36e94b5  #print axioms: 13
+OK ShearGate.lean 1e3175198767fd2d251f2eeb5317688ebcbf380d5be4fe39d9a6e7db3361445e  #print axioms: 19
+OK ShearRoute.lean e2f78bc0682fecf6866276179dfb8645e16b6fd16af8be0dbf242e98c773c2f3  #print axioms: 8
+OK Synthesis.lean cfdef2e27deae62bd41268be4745a81f88559c887233bd94b4dd80fa134ac622  #print axioms: 7
+OK SeedIndex.lean 7c7de3c8bacc80fce8fbaff4f5d1cd0cf01f121fad067fc6fd824f313a3070bb  #print axioms: 16
+OK Test.lean 3d8cb0db7729988b2dd3fc7329f33636b4cad91a492180dc00c6ecc3b8bc14a6  #print axioms: 4
+OK ScanKit.lean 37cc6e284f8e30081137730a8bc8117be24fef01c4bed23c112a97e6208db385  #print axioms: 5
+OK BinaryScan.lean 39a0cb5bc0c3a27392bed2dcde1da133f5fc1f434507c5ad4b82dcca34798202  #print axioms: 10
+OK Field.lean ae88ec75b8d158f0544e8361674c5bc0d3524e4ae0e2d5caa3ca3fa0db489fb3  #print axioms: 7
+OK PinnedLeaf.lean 81f952e7dae159768b5491e5ee8adc74c9cbb6a915f69a5385b4818b34c9b762  #print axioms: 4
+OK AlignedRoute.lean ca61552b74fc8315f14e9ca095fc06370d79d569a66cf4cc17eeef9cd902b48c  #print axioms: 21
+OK PaddedLeaf.lean 10d51089b800399faab918e9f430bcc62495fd31fd894eb45fb2bb83b866c03a  #print axioms: 4
+OK SeedLeaf.lean 3d2d858554234ab0541d7155146785247f433de4033e2aebb6bd56f9e0ddb8ea  #print axioms: 10
+OK SeedV.lean 5916bd76a0aa4f5b3af952c423dc3f1bbf010777bf5880e8031e7e6a78fd764a  #print axioms: 4
+OK ShearIndex.lean 452edc62844c953cf78d222b7f901b8ccc468d579ce594c81bdbda7f2eb3289c  #print axioms: 11
+OK ShearBase.lean 6e1c74e1b5644d9dc5b21a824f87989ffc76a8f6d8f12216428df2a819cc22a0  #print axioms: 2
+OK GuardScan.lean 1cb613ff8c78c0e426f2003ba0f43c6ca8c38f0c6f445b6543298342e5004311  #print axioms: 14
+OK AlignedScan.lean 5ed2239be34803fbc4ea329d376487aaa9459f551f9b040a9e4b57c87077d311  #print axioms: 19
+OK PinScan.lean 0bf6c31bf90a0c6f2492554fcbbf43770320baf1aaea106c8789c5ad08a6a084  #print axioms: 3
+OK FanIndex.lean d0dc3d56383a88904295a54eafebbdc76c25f5deab68ba9a56dd983e2a9ec036  #print axioms: 9
+OK Pitch.lean ae5561fee712f0a14477308212d25f438deaaaa868298ffd58568f7a45167d78  #print axioms: 7
+OK Target.lean be28ed4fcedd7e0f8b050347e405612105b168569b0f74beb194803071ffd5f0  #print axioms: 4
+OK WordScan.lean 26e67d73e4e594738036f9866313c8e3567d10f852cc47aee7d4834bbcd9372e  #print axioms: 15
+OK Join.lean ffcc07480831af8c3fcced060b9144591547bb01dd4e85664190cf81ab194d15  #print axioms: 2
+OK Plain.lean d8a4b5233240cbc9311e7a4d944c426824462883593354aec3edbafc9b2130f4  #print axioms: 2
+OK ShearSelect.lean 823ffff0b8de3ecfe49b16d56786468d9fe0fc58c53a10edb185a3d63f783068  #print axioms: 6
+OK ShearAddress.lean 874506c4ad8eca04bf20417063d96894e46e526e94ba36f1ed1c7f7163602777  #print axioms: 6
+OK ShearScan.lean bfd1658b86996ea30751851cd9106d0c6998e4684e390bd7b1a4047e5b3549c6  #print axioms: 5
+OK Regions.lean 68e8896c2520d431ae719d43eaad5c2e3a9e93bdd77b1e2aec1fbb31cb8a5596  #print axioms: 2
+OK SpareScan.lean 5ce0c629b47a311020a2d715d594e24ec6e8f25cc57cd01c578854ebed815ed9  #print axioms: 3
+OK TripleScan.lean 94be9858f2f9aa01c9e64ad32ec4157b22ab8b405714cf44a1302e464685f040  #print axioms: 2
+OK QuadScan.lean 1afffc9ab11a95da05d4d8bc9910ca91afe63439df516d25ce1dd8a11e30a418  #print axioms: 8
+OK SeedVis.lean 9d13bf24220ba5987a035b3acad22fb1b64c156173e1847f9898b2343593a69b  #print axioms: 8
+OK AllDimensions.lean 3e062ce092e3ee820bddf22e93c9001c5c36f451ab43882d483751cf1bc71eab  #print axioms: 7
+All reported dependencies within propext, Classical.choice, Quot.sound.
+AllDimensions.exact_cycle is unconditional. Boolean states; not a claim about external review.
+'ReturnFocus.AllDimensions.leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReturnFocus.AllDimensions.read_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReturnFocus.AllDimensions.all_states : ∃ d, ∀ (n : Nat), Outcome n d
+'ReturnFocus.AllDimensions.all_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReturnFocus.AllDimensions.bounded : Target.Bounded
+'ReturnFocus.AllDimensions.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReturnFocus.AllDimensions.weak_false : ¬Target.Weak
+'ReturnFocus.AllDimensions.weak_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReturnFocus.AllDimensions.exact_cycle :
+  ∃ d,
+    1 ≤ d ∧
+      ∀ (n : Nat),
+        1 ≤ n →
+          ∃ f,
+            (∀ (x y : Fin n → Bool), f x = f y → x = y) ∧
+              (∀ (y : Fin n → Bool), ∃ x, f x = y) ∧
+                (∀ (x y : Fin n → Bool), ∃ k, run f k x = y) ∧
+                  (∀ (x : Fin n → Bool) (k : Nat), run f k x = x ↔ 2 ^ n ∣ k) ∧
+                    ∀ (i : Fin n),
+                      (List.filter (fun j => decide (∃ x, f (fun u => if u = j then !x u else x u) i ≠ f x i))
+                            (List.finRange n)).length ≤
+                        d
+'ReturnFocus.AllDimensions.exact_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReturnFocus.AllDimensions.arbitrarily_small' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,135 @@
+\section{A single clock: a logarithmic bound}\label{sec:log}
+
+A simpler construction already rules out the linear lower bound.  It
+illustrates why the extra difficulty is not just to obtain an odd
+permutation, but to select a long sequence of operations without giving
+every output a growing number of inputs. This section is self-contained;
+the constant bound below does not rely on its numerical estimates.
+
+\begin{proposition}\label{prop:log}
+For every $n\geq 1$,
+\[
+ d_{\min}(n,2)\leq \min\{n,3\lceil\log_2 n\rceil+20\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $s=8+3\lceil\log_2 n\rceil$. For $n<s+6$ use ordinary binary
+increment on $n$ bits. Otherwise let $b=n-s$ and take the largest power
+$m$ of three with $2m\leq b$. Thus $m\geq 3$ and $0\leq b-2m<4m$.
+Write the $b$ data bits on a line in blocks $(L_i,H_i,C_i)$, $0\leq i<m$,
+where $C_i$ consists of at most four additional bits and the blocks
+partition the line. Throughout this proof an \emph{ordinary gate} is any
+permutation on at most five specified bits, acting identically on the
+others. We first allow arbitrary positions and account for routing later.
+
+\paragraph{A simultaneous instruction.}
+Use the controlled trit ring of~\cite{yamamoto2026odd} with an AND
+of several controls allowed at one edge.
+Let $a_i=L_i+2H_i$, let $w_i$ be the conjunction of $C_i$ (empty means
+one), and let $t(0)=0$, $t(u)=u-1$ for $u\neq 0$.
+Keep all $C_i$ and all symbols $a_i=0$ fixed; simultaneously replace
+each nonzero symbol by
+\[
+  1+\big((a_i-1+w_i\,t(a_{i+1}))\bmod 3\big),
+\]
+with cyclic indices. Call this instruction $R$. With the controls and the
+set of nonzero symbols fixed, the trits on that set evolve by $I+W$ over
+$\mathbb F_3$, where $W$ is the weighted shift, with a zero contribution
+from a missing neighbour. Then $W^m=I$ if every symbol is nonzero and
+every control is one, and $W^m=0$ otherwise. Repeated cubing gives
+$(I+W)^m=I+W^m$. Consequently $R^{2m}=I$, and $R^m$ is the product of
+the commuting involutions $P_i$ toggling $L_i$ when $H_i=1$, all controls
+are one, and all other symbols are nonzero. Indeed in the all-active case
+the trits are negated, interchanging symbols 2 and 3. A toggle does not
+change membership in any of the classes $\{0\},\{1\},\{2,3\}$.
+
+\paragraph{Conjunctions without initialized work bits.}
+This is a borrowed-bit ladder in the spirit of the controlled-gate
+decompositions of Barenco et al.~\cite{barenco1995}. We give the
+details for predicates on blocks of up to two bits.
+Suppose a target is to be toggled by $k$ predicates on disjoint nonempty
+one- or two-bit blocks, with the target and one further bit $z$ outside the
+blocks. At most $8b$ ordinary gates suffice. To see this, first consider
+$h$ predicates $p_i$ with $\max\{0,h-2\}$ available temporary bits $d_j$.
+For $h\leq 2$ use one gate. Otherwise perform
+\[
+ d_1\mathrel{\oplus}=p_1p_2,\qquad
+ d_j\mathrel{\oplus}=d_{j-1}p_{j+1}\quad(2\le j\le h-2),
+\]
+toggle the target by $d_{h-2}p_h$, and undo the ladder. Repeat, omitting
+the $d_1$ operation in both directions. Before the two target operations
+the values of $d_j$ differ by $p_1\cdots p_{j+1}$, by induction. Thus
+the original temporary values cancel and are restored. This costs $4h-8$
+gates for $h\geq3$.
+
+For $k\geq3$, split the predicates into groups of sizes
+$u=\lceil k/2\rceil$ and $v=k-u$, with conjunctions $A,B$.
+Repeat twice the pair of operations $z\mathrel{\oplus}=A$ and
+$\mathrm{target}\mathrel{\oplus}=zB$.
+The other group supplies the temporary bits in each ladder since
+$u-2\leq v$ and $v-1\leq u$; it is restored between calls.
+The net toggle is $(z\oplus A)B\oplus zB=AB$. The two ladder sizes are
+$u,v+1$, so the four calls cost at most $8(k-1)$. The case $k\leq2$ is
+direct, including the empty conjunction.
+
+\paragraph{From the ring to a top carry.}
+Pair indices $1,2;\ 3,4;\ldots;\ m-2,m-1$. For a pair $i,j$ abbreviate
+$(L_i,H_i,L_j,H_j)=(l,h,u,v)$ and let $Q$ require all controls to be one
+and all symbols outside the pair to be nonzero. Implement $P_iP_j$ as
+follows:
+\begin{enumerate}
+\item Toggle $l$ and $u$ by $Qhv$, in two conjunction calls, each
+borrowing the other low bit.
+\item Swap $l,u$ conditional on $v$, then XOR $v$ into $h$. Toggle the
+current $l$ by $Qhu$, borrowing $v$. Undo the XOR and conditional swap.
+\end{enumerate}
+The second operation has no net effect for equal high bits. On original
+high bits $(1,0)$ it toggles the original $l$ by $Qu$; on $(0,1)$ it
+toggles the original $u$ by $Ql$. These are precisely the missing cases.
+Apply these pair corrections after $m$ ring instructions to leave $P_0$.
+
+For each $1\leq j<m$ additionally toggle $L_0$ when $H_0=1$, all
+controls are one, and
+\[
+ a_i=1\ (1\leq i<j),\qquad H_j=1,\qquad a_i\ne0\ (j<i<m).
+\]
+One may borrow $L_j$. These disjoint conditions remove the cases of
+$P_0$ in which another symbol is 2 or 3, according to the first such
+index. Conjugating this whole product, starting with $R^m$, by NOT on
+$H_1,\ldots,H_{m-1}$ therefore toggles $L_0$ exactly when \emph{all}
+other bits are one. Take $L_0$ as the most significant bit. For each
+remaining bit in decreasing significance, toggle it if all lower bits are
+one, borrowing a higher bit. No lower bit has yet changed. This is
+increment modulo $2^b$ on every input.
+
+\paragraph{Paying for positions and phases.}
+There are at most
+$3(m-1)/2+(m-1)+(b-1)\leq9b/4$ conjunction calls and $4(m-1)\leq2b$
+other ordinary gates; thus at most $19b^2$ ordinary gates in all.
+Route each gate's at most five participating bits to the leftmost
+positions by adjacent swaps, perform it there, and undo the routing.
+This costs at most $10b+1\leq11b$ steps per gate. Including the $m$
+simultaneous instructions costs at most $210b^3\leq2^s$ steps.
+
+At a fixed physical output position $j$ all ordinary routed steps use
+only inputs from $j-4$ through $j+4$ within the line. A ring step on a
+symbol bit reads its pair, at most four controls and the next pair, all
+between $j-1$ and $j+7$ cyclically. Thus the union over all phases,
+including identity padding, lies in the twelve cyclic positions from
+$j-4$ to $j+7$. This estimates one physical step, not the composed
+increment.
+
+Denote the padded instructions by $G_x$, $0\le x<2^s$. The single
+autonomous update $(x,y)\mapsto(x+1\bmod 2^s,G_x(y))$ reads at most
+$s+12$ inputs per row. It is bijective. Returns to phase zero occur at
+multiples of $2^s$, and the first-return map there is increment on $b$
+bits. The orbit from one such state has length $2^{s+b}$, so no states
+are left over. This proves the proposition.
+\end{proof}
+
+This argument is a one-clock precursor, not an iteration scheme. At the
+next level one would have to simulate the old clock, select its instruction
+and preserve a fixed set of possible inputs to every physical row. We now
+replace the use of $m$ full ring steps by a word with just one exceptional
+letter, at a known address.

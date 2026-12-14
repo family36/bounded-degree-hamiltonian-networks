@@ -1,0 +1,93 @@
+\section{The fixed instruction set}\label{sec:hardware}
+
+We start the constant-bound construction afresh. The circuit is
+nonuniform, but the dictionary of instruction \emph{names} does not
+depend on the dimension. A name denotes a synchronous operation on
+the current layout. The layout stays fixed throughout a word; we
+change it only when constructing the next word. A letter which permutes
+\emph{values} does not change the wiring of the next letter.
+
+\paragraph{Layout.}
+There are $m=3^p$ two-bit cells on a ring, 64 one-bit ports and a
+tape. Write each cell as $(x_i,y_i)$, low bit first, regardless of the
+significance order used by the counter. Initially the tape has $r$ bits. At later levels it has a
+prefix of $k_{\rm old}$ bits from absorbed clocks followed by the same $r$ bits.
+The data width is $2m+64+k_{\rm old}+r$. There are 67 terminal names: the 64
+ports, the two bits of cell zero and the first tape bit. An operation
+requiring an absent tape terminal is the identity. Each data bit is
+part of the state; a port specifies access, not initialization.
+
+\paragraph{Fixed masks.}
+Every edge of the ring has a Boolean weight $w_i$ computed on the
+input to the letter. The edges not divisible by three are indexed by
+\[
+       i(u)=3\lfloor u/2\rfloor+1+(u\bmod2),\qquad 0\le u<2m/3.
+\]
+For $u<64$ the weight is port $u$. For the remaining $u$ it is the
+AND of the block of up to 16 extra bits starting at offset $16(u-64)$
+in the suffix, with an empty AND equal to one. We require
+$r\le 16(2m/3-64)$. At multiples of three the weight is one unless
+the edge is assigned a clock bit from the prefix; then its weight is
+the complement of that bit. Each such edge has at most one assignment.
+The initial prefix is empty. A second mask, the \emph{bulk} mask,
+agrees with $w_i$ except that it is zero at the 64 reserved port edges.
+
+\paragraph{Letters.}
+The dictionary $\Gamma$ is defined in \texttt{Locality.lean} and encoded
+in \texttt{Alphabet.lean}. Its three groups are as follows.
+\begin{enumerate}
+\item The identity and the exceptional ring update $R$ of
+      \eqref{ring:sync} with the weights just specified.
+\item NOT, controlled NOT, two-control NOT and SWAP at terminals,
+      with distinct participating terminals. For each port $u$ there
+      is also a letter adding that port modulo two to the low bit of
+      its reserved cell $i(u)$.
+\item The following operations, each either unconditional or
+      conditional on one port, leaving all ports alone:
+      \begin{itemize}
+      \item Reflect the ring indices or the tape indices by $j\mapsto
+            c-j$ modulo their length, $c\in\{0,1\}$. An empty tape
+            stays empty.
+      \item Reflect the $p$ positions of the ternary digits of ring
+            addresses by either such reflection, moving whole cells.
+            A further permutation interchanges the low ternary digits
+            0 and 1 while fixing 2.
+      \item XOR into each cell's low bit either its static bit $\beta(i)$
+            or its bulk mask. These are two separate letters.
+      \item On the disjoint triples beginning at $i=0,3,\ldots,m-3$,
+            exchange two specified six-bit patterns on triples of one
+            chosen class. Class $c\in\{1,2\}$ means
+            $i=3^a(c+3z)$ with $a\geq1$ and $z\geq0$;
+            $i=0$ is in neither class.
+      \end{itemize}
+\end{enumerate}
+The triple classes are fixed by the addresses, independently of the
+storage bits $\beta(i)$. Every legal letter other than $R$ is an
+involution. Positions outside the indicated operation are copied.
+The raw dictionary even counting unused terminal coincidences has at most
+\[
+  2+64+67+2\cdot67^2+67^3+
+        65\big(9+2\cdot 64^2\big)=842\,939
+\]
+names, so we can assign distinct tags of 23 bits. No program uses a
+coincident-terminal gate which would erase information.
+
+\paragraph{One fixed support for a row.}
+A ring row uses the two neighbouring pairs and at most 16 mask inputs.
+A triple row sees six bits and at most one controlling port. A bulk
+row uses itself, at most 16 mask inputs and at most one port. Each
+other letter reads at most three bits per output. Thus a fixed letter
+needs at most 20 inputs per row. Even taking the union over all letters
+costs a constant: a common list consists of the row itself, the 67
+terminals, five routing positions, six triple bits, four pair bits
+and 16 mask bits, hence at most 99 positions. Unused slots can be
+filled with the row itself. The coarser estimate $24|\Gamma|$ also
+suffices. Neither estimate counts the final clock; its width will be
+bounded separately in Section~\ref{cl:closure}.
+
+When a physical word $P$ is padded with identity names to $2^s$
+letters, $E_\beta(P)$ denotes its chronological product and
+$T_\beta(P)$ executes the current letter and increments an $s$-bit
+clock, as in~\eqref{cl:skew}. This clock is external to the \emph{data
+layout} but internal to the network. In particular $T_\beta(P)$ has
+$s$ more Boolean state bits than $E_\beta(P)$.

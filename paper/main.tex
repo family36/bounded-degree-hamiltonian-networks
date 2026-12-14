@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Hamiltonian Boolean networks of bounded in-degree},
+            pdfauthor={Keita Yamamoto}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\emergencystretch=2em
+\title{Hamiltonian Boolean networks of bounded in-degree}
+\author{Keita Yamamoto}
+\date{14 December 2026 \quad\textbullet\quad Research preprint}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a synchronous Boolean network visit all $2^n$ states in a single
+cycle if each output reads only a constant number of inputs? We prove
+that one absolute constant suffices in every dimension. This answers the
+Boolean case of the bounded-degree question of Aracena et al.\ and
+disproves both the proposed positive linear lower bound and its weaker
+divergence form. A preliminary construction uses at most
+$3\lceil\log_2 n\rceil+20$ inputs. For the constant bound we construct
+a program with a single exceptional simultaneous instruction, then
+repeatedly turn the old program counter into ordinary data. Periodic cuts
+make the exceptional instruction reversible by a short sequence at all
+nonzero phases. The remaining instructions are read either by a small
+branching program or from a single static coloring of the wires.
+Every bit, including each temporary bit and the last counter, ranges
+over both values. A Lean 4 development verifies the all-dimensions
+existence theorem.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:intro}
+
+Write $X_n=\{0,1\}^n$. For a synchronous map $F\colon X_n\to X_n$ put
+\[
+ I_i(F)=\{j:\exists x\in X_n,\ F_i(x)\ne F_i(x\oplus e_j)\},
+ \qquad d(F)=\max_i |I_i(F)|,
+\]
+where $e_j$ flips bit $j$. Self-dependence counts. A set of inputs
+suffices to determine $F_i$ if and only if it contains $I_i(F)$:
+necessary inputs have witnesses, and one can change irrelevant bits
+one at a time. Thus $d(F)$ is the maximum in-degree of the minimal
+communication graph. There is no restriction on out-degree.
+
+Call $F$ \emph{Hamiltonian} if its entire dynamics is one cycle of length
+$2^n$, and let $d_{\min}(n,2)$ be the least $d(F)$ of such a map.
+Aracena et al.~\cite{abggprt2026} ask whether Hamiltonian dynamics
+have bounded degree. In the binary case they record the
+Aracena--Zapata conjecture that $d_{\min}(n,2)\geq\alpha n$ for some
+$\alpha>0$ and every $n$, and its weaker form that for every fixed $d$,
+all sufficiently large $n$ have $d_{\min}(n,2)>d$. We use the wording
+and section numbering of the arXiv version, Sections~2, 5.1, 5.3, 5.4
+and~7. Our result is in the other direction.
+
+\begin{theorem}\label{thm:main}
+There is an integer $d\geq 1$ such that for every integer $n\geq1$ there
+exists a Hamiltonian Boolean network $F\colon X_n\to X_n$ with
+$d(F)\leq d$.
+\end{theorem}
+
+\begin{corollary}\label{cor:both}
+The weak divergence conjecture is false. In fact
+$d_{\min}(n,2)/n\to0$, so even an eventual positive linear lower bound
+is impossible.
+\end{corollary}
+\begin{proof}
+Use the same $d$ in every dimension. Then $0\le d_{\min}(n,2)/n\le d/n$.
+\end{proof}
+
+The networks are nonuniform: the wiring and the fixed truth tables may
+depend on $n$. They are autonomous: the same map is used at every time.
+Equivalently, a nonuniform bounded-fan-in constant-depth circuit family
+can realize a single-cycle permutation in every dimension. Indeed each
+constant-size input set admits a constant-size truth table, and the
+backward cone of a depth-$h$ bounded-fan-in circuit has at most $b^h$
+inputs for fan-in $b$. No locality of the inverse is required.
+
+\subsection{Why the known constructions do not settle this question}
+
+The distinction between $2^n-1$ and $2^n$ is consequential. A fixed
+point and a cycle through all remaining states are possible already at
+degree two for $n\geq2$~\cite[Theorem 2]{abggprt2026}. See
+also~\cite{za2027} for results on Hamiltonian dynamics, including
+dynamics with transient states. A cycle of length $2^n$ is an odd
+permutation, whereas every permutation on fewer than $n$ wires,
+extended by the identity on the others, is even: its permutation occurs in an
+even number of identical copies. Thus merely composing small reversible
+gates cannot solve the problem. For $n\geq4$ every bijective Boolean
+network of maximum in-degree at most three is even~\cite{yamamoto2026parity}.
+Controlled ternary rings give bounded-in-degree odd
+permutations~\cite{yamamoto2026odd}, but sign alone does not imply one
+cycle.
+
+A different notion of locality counts the bits probed by a \emph{single}
+decision assignment tree implementing an entire successor. Raskin's
+lower bound~\cite{raskin2017} concerns that model, not the cardinality of
+each fixed set $I_i(F)$. Chakraborty et al.~\cite{cdks2018} give
+space-optimal counters for odd alphabets and near-optimal coverage in
+the binary case. Their clock construction and the observation that an
+odd permutation can be corrected by an even one are antecedents of our
+approach (Lemma~7 and the extended version, p.~23). But a long program may need a long clock, and one bit probed
+at each phase can still mean many essential inputs if the probed
+position varies with the phase. We must bound the \emph{union} over
+phases. Results for one-way nearest-neighbor reversible cellular
+automata~\cite{shiraishi2025} impose a geometry not required here.
+Nor do we impose the Gray-code or one-vertex feedback conditions in
+the restricted lower bounds of~\cite[Theorems 5 and 6]{abggprt2026}.
+
+\subsection{Proof strategy}
+
+Suppose that $P$ is a program, a list of names of synchronous
+instructions. Its chronological product $E(P)$ acts on the data.
+A clocked map $T(P)$ acts instead on the clock and the data: it
+executes one instruction at the current address and increments the
+clock. If $E(P)$ is a full cycle, then so is $T(P)$. Section~\ref{sec:log}
+uses this once. To avoid a growing clock we will construct successively
+shorter programs satisfying
+\[
+                  E(P_{j+1})=T(P_j).
+\]
+This identity must hold on \emph{every} state, not just at the clock-zero
+section. At the end only a bounded number of clock inputs remain.
+
+Three features make the recursion possible.
+First, we arrange one exceptional ring instruction, always at address
+zero. A later level can apply its own ring unconditionally: old clock
+bits cut the ring at short intervals whenever the old phase is nonzero,
+so the unwanted action can then be undone locally in parallel.
+Second, the initial word has a succinct address decoder. Later words
+can be stored by coloring the existing ring, with disjoint regions for
+different address widths. This storage describes static wiring, not
+initialized data. Third, the finite instruction set is the same at each
+level. In particular, the compiler can conditionally simulate a read
+of the very coloring it uses to determine which instruction to simulate.
+The proof separates a word of names from its action under a coloring.
+The use of commutators to implement logical tests is related to
+Barrington's branching programs~\cite{barrington1989}; below we specify
+the permutations, wires and costs needed here.
+
+\input{logarithmic}
+\input{hardware}
+\input{ring}
+\input{seed}
+\input{step}
+\input{closure}
+
+\section{Verification and scope}\label{sec:verification}
+
+The accompanying \href{https://github.com/family36/bounded-degree-hamiltonian-networks}{source repository}
+contains a Lean 4.36.0 development using only Lean's bundled libraries.
+The namespace is \texttt{ReturnFocus.AllDimensions}. In
+\texttt{AllDimensions.lean}, the theorem \texttt{exact\_cycle} has
+no hypotheses. Unpacking its quantifiers gives
+\[
+ \exists d\ge 1\ \forall n\ge 1\ \exists F:X_n\to X_n
+\]
+such that $F$ is injective and surjective, every state reaches every
+other state, $F^k(x)=x$ if and only if $2^n\mid k$ for every $x$ and
+$k\ge0$, and $|I_i(F)|\le d$ for each $i$. The last count filters
+the list of all coordinates by the one-bit flip predicate in
+Section~\ref{sec:intro}. In particular no clock bit or self-loop has
+been excluded. The theorems \texttt{bounded} and \texttt{weak\_false}
+are the corresponding statements in the notation of \texttt{Target.lean}.
+
+The decoder bound is proved within the development. The two lemmas
+\texttt{Regions.jobs} and \texttt{SeedVis.vreadable} provide the inputs to \texttt{Join.readers}; the resulting bound is a closed term,
+outside all dimension parameters. \texttt{Pitch.seed} applies these
+readers to the same instruction word for which the initial product is
+proved. \texttt{Synthesis.stages} supplies the subsequent compilation
+steps. \texttt{Bridge.reduction} combines them with the size schedule,
+a single choice of the coloring, and the fixed row supports.
+The reported axiom dependencies of the final theorem are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The formal statement \texttt{arbitrarily\_small} gives, for every
+natural multiplier $q$ and threshold $N$, some $n\geq\max(1,N)$ and
+a Hamiltonian $F$ with $q|I_i(F)|<n$ for every $i$. The real-variable
+conclusion in Corollary~\ref{cor:both} is elementary and is stated here
+in prose. The separate one-clock layout of Section~\ref{sec:log} is a
+paper argument, not a dependency of the supplied Lean proof. The latter
+certifies the existence of a common bound, not its numerical optimality
+or the performance of an implementation. Our conclusion concerns the
+binary alphabet. It neither determines the least possible uniform
+bound nor settles the corresponding question for every other alphabet.
+
+\paragraph{AI assistance and review.}
+OpenAI \texttt{gpt-6.3-astra} agents contributed to mathematical
+exploration, construction, formalization, literature search, drafting,
+and verification. Separate agents checked the proof interfaces and the
+correspondence between the formal statement and the problem. This is a
+research preprint, not an externally peer-reviewed result. No claim of
+priority or line-by-line human verification is made.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

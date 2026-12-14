@@ -1,0 +1,336 @@
+\section{Closing the construction in every dimension}\label{cl:closure}
+
+Two choices must work for an entire network, rather than separately at
+each point of its orbit. First, all levels must use one static coloring
+of the same ring, even when the program being read itself contains
+color-dependent instructions. Second, each output must have a fixed
+set of input wires, even though the clock selects different instructions.
+We make both choices explicit. The only clock left to decode directly
+will have bounded width.
+
+\subsection{One lap and one step}
+
+Write \(X_b=\{0,1\}^b\). Identify \(X_s\) with the integers modulo
+\(L=2^s\) by binary expansion, least significant bit first. A program
+\(P\) of clock width \(s\) on \(b\) data bits is a list of at most \(L\)
+names from \(\Gamma\), extended on the right by the identity name to
+give \(P(i)\) for \(0\le i<L\). For the current wiring and a fixed
+coloring \(\beta\), write \(G_i\colon X_b\to X_b\) for the action of
+\(P(i)\). Define
+\begin{equation}\label{cl:skew}
+ E_\beta(P)=G_{L-1}\circ\cdots\circ G_0,\qquad
+ T_\beta(P)(i,y)=(i+1\bmod L,\,G_i(y)).
+\end{equation}
+Thus letters are executed in chronological order, starting with \(G_0\).
+If the list has length \(u\), \(E_\beta(P)\) is precisely the product
+of the first \(u\) letters, including the empty product for \(u=0\).
+Padding does not shorten the clock: the first return of \(T_\beta(P)\)
+to clock zero still takes \(L\) steps. In particular, the two maps
+in~\eqref{cl:skew} have different domains.
+
+\begin{lemma}[Clock extension]\label{cl:clock}
+If \(E_\beta(P)\) is a single cycle on \(X_b\), then \(T_\beta(P)\)
+is a single cycle on \(X_{s+b}\). No separate hypothesis about the
+invertibility of the individual letters is required.
+\end{lemma}
+
+\begin{proof}
+Let \(A_i=G_{i-1}\circ\cdots\circ G_0\) for \(0\le i\le L\), with
+\(A_0=\mathrm{id}\). Since \(A_L\) is injective, every \(A_i\) is
+injective, hence bijective on the finite set \(X_b\). In particular
+\(G_i=A_{i+1}\circ A_i^{-1}\) is bijective. From any \(y\in X_b\) we have
+\[
+ T_\beta(P)^{qL+i}(0,y)=(i,A_i(E_\beta(P)^q(y)))\qquad(0\le i<L).
+\]
+At each phase \(i\), the \(2^b\) successive values with \(0\le q<2^b\)
+exhaust \(X_b\) without repetition. A return to \((0,y)\) requires
+\(i=0\) and \(2^b\mid q\), so the period is \(L2^b\). This orbit
+contains every state; the use of phase zero imposed no initialization
+condition.
+\end{proof}
+
+This argument is the content of \texttt{ClockCycle.Good.letters} and
+\texttt{ClockCycle.net\_full}. The compiler must therefore produce a
+new program \(Q\) satisfying
+\begin{equation}\label{cl:simulation}
+                 E_\beta(Q)=T_\beta(P)
+                 \quad\text{on all of } X_{s+b}.
+\end{equation}
+The \(s\) bits removed from the external clock become data bits of
+\(Q\). Equality merely on inputs with zero clock or clean ports would
+not suffice.
+
+\subsection{The interface between levels}
+
+Fix \(C=32\), tag length \(c=23\), and the absolute constant \(K\)
+from the seed result~\ref{seed:simple}. The same \(K\) works for all
+the seeds constructed there.
+In the formalization it is \texttt{Pitch.K} applied to the common
+four-region reader bound in \texttt{AllDimensions.read\_seed}.
+Set
+\begin{align*}
+ s(a)&=2\cdot3^a, & B_d(a)&=2^{d(2a+1)^2},\\
+ e&=44+\bigl(14+2K(K+1)\bigr), & D&=22+e,\qquad H=25D+5 .
+\end{align*}
+In particular \(D\) is \texttt{Synthesis.charge} at \(K\); none of
+these constants depends on the requested dimension.
+
+For \(m=3^p\), let \(b_0=2m+64+r\). At level \(j\) the data consist
+of \(k_j\) previously incorporated clock bits followed by the \(m\)
+two-bit cells, 64 ports, and \(r\) extra bits. Thus \(k_0=0\),
+\(b_j=k_j+b_0\), and the logical tape is the concatenation of the
+\(k_j\) bits and the \(r\) bits. The compiler prepends a clock of
+width \(s_j=s(a_j)\) to these data, so that
+\[
+       k_{j+1}=s_j+k_j,\qquad
+       b_{j+1}=s_j+b_j,\qquad a_{j+1}=\lfloor a_j/2\rfloor .
+\]
+The phase of \(P_j\) in \(T_\beta(P_j)\) is exactly that prefix in
+\(E_\beta(P_{j+1})\), with no change of coordinates between levels.
+
+Here are the two results used at this interface.
+\begin{enumerate}
+\item Under the initial size conditions verified below, the seed
+construction gives \(P_0\) with a \(\mathrm{Simple}(K,a_0)\)
+name test. For every \(\beta\),
+\(E_\beta(P_0)\) is conjugate by a bijection of \(X_{b_0}\) to binary
+increment modulo \(2^{b_0}\). This is the product of the same word
+whose names are tested, not a separately chosen implementation.
+Its clock taps are empty. All names are legal and the distinguished
+letter \(R\) occurs precisely at phase zero.
+\item At a nonterminal exponent \(a=a_j\), put \(a'=\lfloor a/2\rfloor\).
+Proposition~\ref{step:step} applies when \(a\ge 2H\),
+\(2a+5\le p\), \(s(a')+c+1\le p\), and the required taps are free.
+It gives a word of length at most \(B_D(a)\) with the same legality
+and phase-zero convention. It satisfies~\eqref{cl:simulation} either
+for all \(\beta\) (the direct name test), or whenever the old names
+are stored in \(\beta\) as specified below. The latter case requires
+\(s(a)+c+1\le p\). The first step can use the direct test, and the
+next-width inequality provides storage for each subsequent step.
+\end{enumerate}
+
+For the degree estimate we retain the dictionary bound
+\[
+ A=2+64+67+2\cdot67^2+67^3+65(9+2\cdot64^2)=842939
+\]
+from \texttt{OpCodes.dictionary\_length}, including unused parameter
+choices. This is also the bound behind the allowance for the complete
+dispatch, \(4(A+2)B_e(a)\le B_D(a)\). Once \(B_D(a)\le 2^{s(a')}\),
+right padding yields \(P_{j+1}\) without adding any occurrence of
+\(R\) or changing the product, as in \texttt{Assembler.assemble}.
+
+\subsection{A single coloring, including self-queries}
+
+Let \(\tau\colon\Gamma\to\{0,1\}^c\) be the fixed injective tag
+map. For a binary string \(v=(v_0,\ldots,v_{\ell-1})\), set
+\[
+       \operatorname{adr}(v)=3^\ell+\sum_{i<\ell}v_i3^i.
+\]
+The final ternary digit \(1\) makes this code injective even for
+strings of different lengths. If \(|x|+c+1\le p\) and \(|u|=c\),
+then \(\operatorname{adr}(xu)<3^p\). Moreover, equality of two
+such addresses forces equality of both fields: split the recovered
+string before its last \(c\) bits.
+
+A coloring \(\beta\) is a function on the \(m\) cell indices,
+extended by zero elsewhere. Say that it stores a width-\(s\) program
+\(P\) if
+\begin{equation}\label{cl:store}
+ \beta\bigl(\operatorname{adr}(x\tau(g))\bigr)
+ = \mathbf{1}_{\{P(i)=g\}}
+ \qquad (x=\operatorname{bin}_s(i),\ g\in\Gamma).
+\end{equation}
+This stores the padded names, not their actions. The color of a cell
+is a constant of the Boolean functions at that cell, not a prescribed
+value of either state bit.
+
+\begin{lemma}[Simultaneous extension]\label{cl:color}
+Consider any finite sequence of compilation steps starting from the seed \(P_0\), strictly
+decreasing in clock width. The resulting program \(P_j\) has a table
+\(U_j(x,u)\) such that \(E_\beta(P_j)\) is a single cycle for every
+coloring satisfying
+\begin{equation}\label{cl:above}
+ \beta(\operatorname{adr}(xu))=U_j(x,u)
+ \quad\text{if}\quad
+ s_j<|x|,\quad |u|=c,\quad |x|+c+1\le p .
+\end{equation}
+At least one such coloring exists.
+\end{lemma}
+
+\begin{proof}
+Take \(U_0\) identically zero. The seed product has the required
+property independently of the colors. Given \(U_j\), choose the
+next program by the step construction, before fixing \(\beta\).
+For a direct test put \(U_{j+1}=U_j\). For a storage step replace
+only the rows \(|x|=s_j\), setting \(U_{j+1}(x,u)=1\) precisely
+when \(u=\tau(P_j(i))\) for \(x=\operatorname{bin}_{s_j}(i)\).
+Since \(s_{j+1}<s_j\), condition~\eqref{cl:above} at \(j+1\) implies
+the condition at \(j\), and in the storage case also~\eqref{cl:store}
+for \(P_j\). For this \emph{same} \(\beta\) the inductive hypothesis,
+Lemma~\ref{cl:clock}, and~\eqref{cl:simulation} show that
+\(E_\beta(P_{j+1})\) is a single cycle. Finally, set the colors at
+the specified addresses from \(U_j\) and set all others to zero.
+The address properties above prove consistency and the capacity bound.
+\end{proof}
+
+The universal quantifier in the induction matters. A new row of the
+table can change the action of an old ROM instruction. We never equate
+its actions under two different colorings. The old product and its
+simulation are both evaluated under the eventual coloring. This is
+\texttt{Bridge.add\_region}, \texttt{Bridge.extension} and
+\texttt{Wiring.common\_color}.
+
+\subsection{Locality of the physical transition}
+
+\begin{lemma}\label{cl:row}
+For a fixed coloring, the synchronous map \(T_\beta(P)\) at clock
+width \(s\) has maximum in-degree at most \(s+24A\).
+\end{lemma}
+
+\begin{proof}
+For each output data bit and each fixed name, the physical realization
+uses one of the following rows. The bounds count inputs, not gates used
+in evaluating the local Boolean function.
+\[
+\begin{array}{llr}
+\text{row} & \text{available input bits} & \text{bound}\\ \hline
+\text{local gate} & \text{own bit and two terminals} &3\\
+\text{routing} & \text{own bit, port, routed bit} &3\\
+\text{triple} & \text{own bit, port, three two-bit cells} &8\\
+\text{bulk mask} & \text{own bit, port, mask inputs} &18\\
+R & \text{two two-bit cells and mask inputs} &20
+\end{array}
+\]
+A route is a fixed pullback for the given name. A ROM toggle uses the
+local gate row with a fixed color. A mask has at most sixteen inputs:
+a clock tap, a reserved port, a group of at most sixteen extra bits,
+or no input. These are alternatives, not a collection accumulated
+over levels. In particular the taps added at exponent \(a\) occupy
+the residue classes
+\[
+ i\equiv 3^a(1+3\ell)\pmod{3^{2a+5}},
+ \qquad 0\le\ell<s(a).
+\]
+Their representatives are positive, distinct, and less than
+\(6\cdot3^{2a}<3^{2a+5}\). Every index in such a class has exact
+\(3\)-adic valuation \(a\). Thus distinct levels use disjoint classes,
+and since \(a>0\) they avoid the reserved and extra-bit positions
+\(3\nmid i\). This also proves the required freedom of all future
+taps, starting from the empty assignment.
+
+Each clock output depends on at most the \(s\) clock bits. For a
+given data output take the union of all \(s\) clock bits and its
+supports for \emph{every} name. Agreement on the clock fixes the
+selected name; agreement on that name's support then fixes the output.
+Using \(20\le24\) gives the claimed bound. If a bit outside this
+union is flipped the output cannot change. The argument counts the
+output's own bit whenever it is used.
+\end{proof}
+
+This is the bound used by \texttt{Bridge.degree} and
+\texttt{Target.essential}. The shared wiring even gives \(s+99\)
+by \texttt{Locality.degree99}: one own slot, 67 terminals, five
+routes, six triple slots, four pair slots and sixteen mask slots
+suffice across all names. We retain the coarser bound to follow
+the final theorem's proof.
+
+\subsection{Choosing the widths and filling the dimension}
+
+Set
+\[
+       p_0=s(2H)+27C+2c+20,\qquad N_0=4\cdot3^{p_0}.
+\]
+
+\begin{lemma}[Schedule]\label{cl:schedule}
+For every \(N\ge N_0\) there exist \(p\ge p_0\), \(r\ge0\), and
+integers \(a_0,\ldots,a_J\) with \(a_0>2H\),
+\(a_{j+1}=\lfloor a_j/2\rfloor\), and \(H\le a_J<2H\), such that
+\begin{align}
+ N&=2m+64+r+\sum_{j=0}^{J}s(a_j),\qquad m=3^p,\label{cl:dim}\\
+ Cp&\le s(a_0)<3Cp,\qquad r<10m<16(2m/3-64).\label{cl:cap}
+\end{align}
+For each \(j<J\), writing \(a=a_j\) and \(a'=a_{j+1}\), one has
+\begin{equation}\label{cl:room}
+ 2a+5\le p,\qquad s(a')+c+1\le p,\qquad B_D(a)\le 2^{s(a')}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose \(p\) by \(4\cdot3^p\le N<12\cdot3^p\). This gives
+\(p\ge p_0\). Choose \(a_0\) least with \(s(a_0)\ge Cp\).
+Since \(Cp>s(2H)\) and \(s(a+1)=3s(a)\), the required lower
+bound on \(a_0\) and both bounds on \(s(a_0)\) follow. Halve with
+rounding down until the first exponent below \(2H\); this last
+exponent is at least \(H\).
+
+We use \(u^3\le3^u\) for integers \(u\ge5\), which holds at 5
+and propagates since \((1+1/u)^3\le(6/5)^3<3\).
+Let \(a=a_0\), \(a'=\lfloor a/2\rfloor\). As \(a\ge5\) and
+\(p\ge27C\), we obtain
+\begin{align*}
+ (2a+5)^2 &\le 9a^2\le 9\cdot3^a < (27/2)Cp\le p^2,\\
+ (2s(a'))^2 &\le 8s(a)<24Cp\le p^2 .
+\end{align*}
+The second line uses \(s(a')^2=4\cdot3^{2a'}\le2s(a)\).
+Since \(p\ge 2c+2\), both geometric inequalities
+in~\eqref{cl:room} hold initially, and hence at all smaller exponents.
+In particular each tap period \(3^{2a+5}\) divides \(m\).
+
+For any nonterminal \(a\), set \(v=\lfloor a/2\rfloor\ge H\).
+Then \(2a+1\le4v+3\le7v\) and \(49D\le2v\), so
+\[
+          D(2a+1)^2\le49Dv^2\le2v^3\le2\cdot3^v=s(v).
+\]
+Exponentiating proves the program capacity inequality, including at
+the last compilation step.
+
+Finally \(3s(\lfloor a/2\rfloor)\le s(a)\) for \(a\ge1\).
+Thus the sum \(S\) of all clock widths, including the last, satisfies
+\[
+       S\le2s(a_0)<6Cp\le(2/9)p^2\le 3^p=m.
+\]
+Here \(p\ge27C\) and \(p^2\le p^3\le 3^p\).
+As \(m\ge3^7>64\), the difference \(r=N-(2m+64+S)\)
+is nonnegative and less than \(10m\).
+There are \(2m/3\) indices not divisible by 3. Reserving the first
+64 in increasing order for the ports leaves room for all \(r\) bits,
+because
+\[
+      16(2m/3-64)-10m=2m/3-1024>0
+\]
+already at \(m=3^7\). This proves~\eqref{cl:dim}--\eqref{cl:room}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For \(N\ge N_0\), use Lemma~\ref{cl:schedule}. In particular
+\(p\ge165\), \(s(a_0)\ge32p\), and the extra-bit assignment
+satisfies~\eqref{cl:cap}, as needed by the seed. Compile from
+\(P_0\) through \(P_J\) using~\eqref{cl:room}. The disjointness
+argument in Lemma~\ref{cl:row} ensures that the tap assignment is
+legal at each step. Fix a single coloring from Lemma~\ref{cl:color}.
+The map on the requested bits is
+\[
+                   F_N=T_\beta(P_J).
+\]
+It acts on exactly \(b_J+s_J=N\) bits. Its full-cycle property
+follows by applying Lemma~\ref{cl:clock} once more to
+\(E_\beta(P_J)\). The earlier levels occur only in the proof of
+this product identity: a synchronous update of \(F_N\) executes
+one physical letter and advances just the outer clock. By
+Lemma~\ref{cl:row} the maximum in-degree is at most \(s(2H)+24A\).
+
+For \(1\le N<N_0\), binary increment modulo \(2^N\) is a single
+cycle and every coordinate has at most \(N\) inputs. Thus, for
+example, a common positive integer bound is
+\begin{equation}\label{cl:degree}
+       d=1+\max\{4\cdot3^{p_0},\;2\cdot3^{2H}+24\cdot842939\}.
+\end{equation}
+All constants in this expression were fixed before \(N\).
+\end{proof}
+
+The schedule is formalized in \texttt{Hierarchy.all\_dimensions}.
+The composition is checked in \texttt{Bridge.reduction}.
+The closed theorem \texttt{AllDimensions.exact\_cycle} states the
+quantifiers explicitly, including the equivalence
+\(F_N^t(x)=x\ \Longleftrightarrow\ 2^N\mid t\) for every \(x,t\).
+No optimization of~\eqref{cl:degree} is intended.

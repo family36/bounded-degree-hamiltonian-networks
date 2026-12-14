@@ -1,0 +1,411 @@
+\section{Compiling and addressing the initial word}\label{seed:section}
+
+The counter of Section~\ref{ring:section} is a product of permutations.
+We need more than a short implementation of that product: the next
+level must be able to test the \emph{name} of the instruction at a
+given time. A bound on the length of a word alone gives no such test.
+We construct the word and its reader together.
+
+Write \(m=3^p\), \(L=m-1\), \(k=64+r\), \(b=k+2m\), and
+\(s=s(a)=2\cdot3^a\). Throughout this section take \(p\ge165\),
+\(0\le r<10m\), and \(s\ge32p\). In particular
+\(16(2m/3-64)>10m\), so the assignment of the \(r\) extra bits fits.
+Number the data wires by their significance in~\eqref{ring:order}, starting with \(\xi_0=z_0\).
+The last two are \(y_L,x_L\) in that order. This convention names
+existing wires, not a new bank of registers.
+
+\begin{definition}\label{seed:branch}
+A bit-query program on an \(s\)-bit address has \(w\) state bits.
+From each state it either goes to a specified state or reads one
+specified address bit and goes to one of two specified states.
+It has a start state and an accepting state. A name function is
+\(K\)-simple at \(a\) if, for each \(\gamma\in\Gamma\), such a program
+tests equality of the name to \(\gamma\) by being in the accepting
+state after exactly \(2^d\) steps, with
+\(w,d\le K(2a+1)\). The program may depend on the parameters and on
+\(\gamma\), but not on the address supplied to it.
+\end{definition}
+
+\begin{proposition}[Initial word]\label{seed:simple}
+There is an absolute \(K\) such that, for all parameters above, there
+is a word \(P_0\) of length \(2^s\) with \(K\)-simple name function.
+Its first letter is \(R\) and all other letters are legal ordinary
+instructions. On the \(b\) bits, in the coordinates
+\eqref{ring:order}, its chronological execution is
+\(P\circ\mathrm{Inc}_b\circ P^{-1}\), independently of the coloring.
+It uses neither initialized wires nor a table of previously compiled
+instructions.
+\end{proposition}
+
+\subsection{Conjunctions on a fixed block}\label{seed:guards}
+
+Choose \(h=\lceil\log_2 b\rceil\) and write \(W=4^h\). We have
+\(b\le2^h\le2b\) and \(h\le2p+5\), since \(b<13m\) and
+\(m\le2^{2p}\). We will use blocks of three or four wires. A
+\emph{frame} lists six distinct block states \(A,B,C,D,E,F\);
+its action is \((A\,B)(C\,D)\), fixing every other state. Here the
+capital letters are local labels. Given \(2^h\) predicates outside
+the block, each involving at most two wires, we implement this
+action conditional on their conjunction. Missing predicates are
+filled with the constant true.
+
+\begin{lemma}\label{seed:tree}
+A guarded frame has a chronological expansion into exactly \(W\)
+single-predicate frames. From the \(2h\) bits of a leaf index one can
+read its predicate number bit by bit and recover its frame with a
+fixed finite set of states.
+\end{lemma}
+\begin{proof}
+At height zero use the given frame and the single predicate.
+At positive height let the left subword use the first half of the
+predicates and the relabeling \((B\,C\,D)\); let the right subword
+use the second half and \((A\,C\,E)(B\,D\,F)\). Their unguarded
+actions are respectively
+\(U=(A\,C)(D\,B)\) and \(T=(C\,D)(E\,F)\).
+Execute right, left, right, left. If both halves hold the action is
+\(U T U T=(A\,B)(C\,D)\) by direct multiplication. Otherwise
+the surviving involution cancels or neither half acts. The
+predicates need only be preserved at subword boundaries, as they are
+by induction. The length thus multiplies by four at every level.
+
+Read the leaf index in pairs from the most significant end. For a
+pair \((u,v)\), the four children in order are numbered \(2u+v\).
+The right half is chosen precisely when \(v=0\), so the corresponding
+predicate bit is \(1-v\). Compose the indicated relabelings as the
+pairs are read, retaining only a permutation of six symbols. This gives
+the exact order, including both copies of a child
+(\texttt{Guard.tree\_semantics}, \texttt{Decoder.tree\_address}).
+\end{proof}
+
+\paragraph{Realizing one leaf.}
+Choose two distinct predicate wires disjoint from the block, filling
+unused positions with arbitrary distinct wires. The predicate is a
+truth table on these two bits. For each transposition \((A\,B)\), then \((C\,D)\), loop over the four settings \(00,01,10,11\) in order. Whenever the predicate is true, perform the transposition with that setting appended to both endpoints. This gives at most eight
+transpositions on at most six bits. Exchange two vertices of this
+Boolean cube by changing the differing coordinates in increasing
+order, then retracing all edges except the last. This exchanges just
+the endpoints: the word is the conjugate of the last edge exchange
+by the earlier ones. There are at most twelve edge exchanges per
+transposition. Each is a flip with at most five specified controls.
+
+Here is the borrowed-wire implementation, including the case of a
+nonzero initial work bit. For a flip on \(t\) with \(q\ge3\) positive
+controls, take the first \(1+\lfloor(q-1)/2\rfloor\) controls as
+one group, the rest as another. Write \(u,v\) for their conjunctions
+and \(z'\) for a distinct borrowed bit. Execute
+\[
+ z'\mathrel{\gets}z'\oplus u,\qquad
+ t\mathrel{\gets}t\oplus z'v,\qquad
+ z'\mathrel{\gets}z'\oplus u,\qquad
+ t\mathrel{\gets}t\oplus z'v .
+\]
+The two contributions to \(t\) sum to \(uv\). In the first kind of
+subcall borrow \(t\); in the second borrow the first control of the
+first group. Each is outside the subcall's operands and is restored
+before the next subcall. A call with at most \(2^j+1\) controls
+therefore costs at most \(4^j\) elementary gates, with NOT, CNOT
+and Toffoli as the base cases. Inverting the negative controls before
+and after costs at most ten more gates for \(q\le5\). Thus the leaf
+uses at most
+\[
+                 8\cdot12\cdot(16+10)=2496
+\]
+elementary gates on named wires, with a single additional borrowed
+wire. All wires outside the block are restored. In particular a dummy
+or borrowed wire can serve as a real control at another leaf. This is
+the construction of
+\texttt{Borrow.signed\_pow} and \texttt{PinnedLeaf.installed\_run}. The list before renaming the pins
+depends only on the block size, frame and two-bit truth table.
+
+\subsection{The actual guards and pin choices}\label{seed:macros}
+
+We specify the guarded frames for \(D,H,P\) in the word
+\(R_w;D;H;P\) of~\eqref{ring:word}. No guard is a primitive
+instruction.
+
+\paragraph{Shears.}
+A \emph{job} is one guarded shear from~\eqref{ring:lists}.
+By Lemma~\ref{ring:positive}, it uses two pulse positions: for
+a first-cut job these are the positive prefixes of lengths \(c,c+1\)
+with opposite signs, and for an all-open job the prefix has length
+\(m\) and the second position is idle. Each active position uses
+the six frames of that lemma. Number their common predicates by
+the \(k\) auxiliary bits and then the \(m\) cells, in order.
+
+Two details make these predicates easy to address. First, the edge
+numbering in~\eqref{ring:taps} uses
+\(\eta(q)=q+\lfloor q/2\rfloor+1\); hence \(\lambda(j)\) needs
+only a comparison with 64, shifts, addition and subtraction. Second,
+cell \(i\) is an endpoint of an edge of the prefix of length
+\(\ell\) precisely when \(0<\ell\) and \(i\le\ell\).
+Indeed \(i>0\) is touched as soon as edge \(i-1\) is included,
+and 0 as soon as edge 0 is included. This covers the wrap at
+\(\ell=m\). Thus even when a weight uses sixteen inputs, no scan
+of all edges or choice of a failed literal is needed.
+
+For a test in auxiliary slot \(j<k\), use \(z_j\) and either \(z_1\)
+if \(j=0\), or \(z_0\) otherwise. Borrow \(z_2\) unless \(j=2\),
+when we borrow \(z_1\). For an active cell slot use its two bits;
+for an unused cell slot or padding use \(z_0,z_1\). In both cases
+borrow \(z_2\). These choices never use either operand.
+
+\paragraph{Corrections and lower carries.}
+Use the frames of Proposition~\ref{ring:carry}, with the two
+additional states specified there. For correction \(i<L\), list
+all \(k\) auxiliary bits, then \(L\) predicate slots for the
+nonfinal cells. The latter require \(11\) for \(j<i\), true for
+\(j=i\), and liveness for \(j>i\). For the ensuing \(b-2\)
+trees let \(t=b-3,b-4,\ldots,0\). The block flips \(\xi_{t+1}\)
+by \(\xi_t\), with \(\xi_{t+2}\) unrestricted. Its predicates are
+the bits \(\xi_0,\ldots,\xi_{t-1}\). Pad all lists to \(2^h\)
+with true. The final NOT at \(\xi_0\) uses a single leaf, not a tree.
+
+For these frames choose each unused predicate pin and then the
+borrowed pin as the first unoccupied position among \(0,\ldots,6\), excluding the block
+and any pins already chosen. There are at most six exclusions.
+The exact choices are fixed before any data are supplied
+(\texttt{SeedLeaf} and \texttt{SeedIndex.word\_ok}).
+
+\subsection{Routing without clean ports}\label{seed:routing}
+
+Besides \(R\), the initial word uses only the identity, NOT, CNOT
+and Toffoli on ports, swaps between terminals, and two reflections of
+the cell ring or of the tape. On a bank of length \(d>0\) these
+reflections are \(i\mapsto e-i\bmod d\), with \(e=0,1\). A cell
+reflection moves both bit planes together. Execute reflection 1
+then reflection 0: the old contents of position \(i+1\) now occupy
+position \(i\). To exchange a port with a bit of position \(j\),
+advance by \(j\) such pairs, swap with the appropriate terminal at
+position 0, and undo the advance. This costs \(4j+1\) letters.
+No tape access is used when \(r=0\). For a port operand use the
+direct swap, or the empty word for a self-exchange.
+
+For a named elementary gate fetch the target into \(Y_0\), then
+its controls, if present, into \(Y_1,Y_2\). Track \emph{locations}:
+if the first exchange is \(\tau_0\) and the original control
+locations are \(u,v\), the second exchange \(\tau_1\) fetches
+\(\tau_0(u)\), and the third fetches \(\tau_1(\tau_0(v))\).
+The distinctness of the original operands prevents later exchanges
+from disturbing already fetched operands. Execute the gate on the
+ports and undo the fetches in reverse order. Conjugation by these
+exchanges implements exactly the named gate, including when an input
+was already in a port. The translation from \eqref{ring:order}
+to sites is just the five ranges for \(Y,V\), the two nonfinal
+planes, and the last pair. In particular \(x_L\) is the \emph{last}
+position. This change of coordinates is the bijection in
+\texttt{Route.translation}.
+
+Set
+\[
+ J=2^{2p},\qquad I=2^{2p+6},\qquad T=8I,\qquad
+ \Lambda=2^{12}T,\qquad U_0=16W\Lambda .
+\]
+Since \(4(m+r)+1\le I\), allocate eight consecutive intervals of
+length \(I\) to each named gate: fetches \(0,1,2\), central gate,
+return fetches \(2,1,0\), idle. Fill missing operations and the ends
+of intervals with identities. For a leaf allocate \(2^{12}\)
+such gate slots, enough for 2496 gates. For a shear job allocate
+two pulses of eight trees each, using the first six trees of each
+active pulse. Thus a leaf and a job have exact lengths
+\[
+               \Lambda=2^{2p+21},\qquad U_0=2^{2h+2p+25}.
+\]
+An unused tree, gate or routing slot is idle. In contrast, a
+\emph{true predicate} inside an active tree executes its indicated
+frame. Suppressing such a leaf would invalidate the commutator.
+
+\subsection{One layout for execution and lookup}\label{seed:layout}
+
+After the single \(R\) at address zero, concatenate the following
+regions in order. Local indices start at zero.
+\[
+\begin{array}{lll}
+ \text{region}&\text{contents}&\text{length}\\ \hline
+ 1&\text{all-open fan in }D&L U_0\\
+ 2&\text{cut rows in }D&m J U_0\\
+ 3&\text{patches, carries and NOT in }H&
+       ((L+b-2)W+1)\Lambda\\
+ 4&\text{all-open descending sweep }P&L U_0
+\end{array}
+\]
+In region 1 job \(j<L\) has destination \(L\), source \(j\)
+and sign \(j\bmod 2\). In region 4 job \(j<L\) has destination
+\(L-1-j\), source \(L-j\) and sign 0. In region 2 row \(c<m\)
+consists of the latter jobs with both indices shifted by \(c+1\)
+modulo \(m\), guarded by first cut \(c\). This is the reverse sweep
+omitting edge \(c\). Put \((J-L)U_0\) identities at the end of the
+row. Equivalently append this padding to the unique first-cut job
+in that row with destination \(c+1\bmod m\): it is the last one,
+since before rotation the destinations are \(L-1,\ldots,0\).
+This equivalence is an equality of lists, not only of actions
+(\texttt{SeedIndex.align\_one}). In particular the physical expansion
+by individual jobs and the displayed layout coincide
+(\texttt{Pitch.expanded}, \texttt{SeedIndex.expanded\_parts}).
+
+The total length before outer padding is at most \(1+4mJU_0\):
+the third region has length at most \(mU_0\) since \(b<13m\).
+Also \(U_0\le2^{6p+35}\le2^{7p}\), so this total is less than
+\(2^s\). Pad on the right with identities. By the preceding
+implementations and Proposition~\ref{ring:seed},
+the execution has the action asserted in Proposition~\ref{seed:simple}.
+The central gates use distinct ports, self-swaps are omitted, and
+no operation after the first uses \(R\) or a color-dependent letter.
+All statements hold on arbitrary inputs. In particular, looking up
+a job never requires knowing whether its data-dependent guard is true.
+
+\subsection{Address tests by fixed scans}\label{seed:scans}
+
+A scan on the \(s\)-bit address reads a fixed list of positions,
+allowing repetition. At each visit the new work state is a fixed
+function of the old state and the bit read; the output is a Boolean
+function of the final state. Call a Boolean function cheap with bound
+\(B_0\) if such a scan uses at most \(B_0\) work bits and
+\((s+2)^{B_0}\) visits. This does not yet charge the position within
+the list. A numerical field has the same bound if \emph{each}
+requested bit is cheap with that bound, not if the whole integer
+can be stored. A value in a fixed finite set can be read by testing
+any fixed Boolean function of that value.
+
+\begin{lemma}\label{seed:arithmetic}
+A fixed number of Boolean operations, selections, shifts by known
+amounts, reductions modulo powers of two, additions, comparisons
+and truncated subtractions on fields of \(O(s)\) bits preserve
+cheapness with a bound depending only on the original bounds and
+the fixed construction. The same holds for a fixed-state scan of
+\(O(s)\) prescribed bits of such fields.
+\end{lemma}
+\begin{proof}
+Run Boolean subscans successively and retain their results. For
+example, combining bounds \(u,v\) costs at most \(u+v+1\);
+a conditional with test bound \(d\) and branch bounds \(u,v\)
+costs at most \(2d+u+v+3\) by computing both conjunctions and
+their disjunction. A bit of a shift or a power-of-two remainder is
+a renamed bit or a constant. For addition scan the operand pairs
+from low to high with a carry, stopping at the requested digit.
+For subtraction use a borrow; the final borrow tests strict order
+and suppresses the requested difference digit in case of underflow.
+One can reread the operands to compute this comparison. A final
+carry may use one extra digit. More generally, replace each virtual read by the corresponding
+subscan, keeping the outer state and reusing the inner work bits.
+If the outer scan has \(e\) work bits and \(l\) reads and the
+inner scans have bound \(u\), this takes at most \(e+u\) work bits
+and \(l((s+2)^u+2)\) visits, allowing a reset and a transfer per
+read. Internal transitions can ignore the bit they read. The
+schedule is fixed because all virtual positions were prescribed
+in advance. In particular the work bound does not grow with the
+number of digits. A fixed number of substitutions gives a fixed
+polynomial, whose coefficients can be absorbed in the bound.
+
+For instance, when the operands are below \(2^s\), the ripple
+computations just described require at most four outer work bits
+and \(4(s+1)+2\) virtual reads per requested bit. This allows
+two passes, each retaining a carry or borrow and one operand bit.
+With \(u'=\max(u,v)\), the bound
+\[
+ (4(s+1)+2)((s+2)^{u'}+2)\le(s+2)^{u'+6}
+\]
+gives the common bound \(u'+6\) for addition, strict order and
+truncated subtraction used in \texttt{BinaryScan} and \texttt{Field}.
+\end{proof}
+
+We apply the lemma to the actual padded list. At a concatenation
+of lists of lengths \(l_1,l_2\), test whether the local address is
+below \(l_1\), and otherwise use the address minus \(l_1\) on the
+second list. An out-of-range read returns the identity. All
+breakpoints are fixed for the instance and below \(2^s\).
+For an array of slots of a common power-of-two width the quotient
+and remainder give the slot and its internal address. These two
+rules suffice for all four regions; we spell out the nonconstant
+parts of the slots.
+
+\paragraph{From the region to a frame.}
+For a cut row use the quotient by \(JU_0\) as \(c\), returning the
+identity for \(c\ge m\). Within the row return the identity beyond the first \(LU_0\) letters.
+The job indices in the other two shear regions are read directly
+by division by \(U_0\), with identity beyond job \(L-1\). Computing
+the shifted indices needs at most one conditional subtraction of
+\(m\). For an internal job
+address \(v<U_0\), split the binary expansion from high to low as
+\[
+ \underbrace{\sigma}_{1}\quad
+ \underbrace{q}_{3}\quad
+ \underbrace{\rho}_{2h}\quad
+ \underbrace{i}_{12}\quad
+ \underbrace{j}_{2p+9}.
+\]
+The bit \(\sigma\) selects the pulse. In a first-cut job the prefix
+length is \(c+\sigma\) and the sign is toggled by \(\sigma\).
+In an all-open job the first pulse uses length \(m\) and the
+second is idle. Indices \(q=6,7\) are idle; otherwise the sign and
+\(q\) specify the root from the six-frame list.
+Lemma~\ref{seed:tree} reads the path \(\rho\) by a fixed-state
+scan and gives the predicate number by complemented bit selection.
+The auxiliary-edge formula and the endpoint tests above now give
+all pins and the predicate truth table by a bounded number of
+operations from Lemma~\ref{seed:arithmetic}.
+
+For region 3 divide by \(\Lambda\). The quotient \((L+b-2)W\)
+selects the final NOT; larger quotients give the identity. Otherwise
+divide the quotient again by \(W\), obtaining a tree number and the
+\(2h\)-bit path. Tree numbers \(u<L\) select correction \(u\);
+the rest select the lower carry with \(t=b-3-(u-L)\).
+The tests and the three or four block positions are those already
+specified. Finding a free pin requires only comparison with the
+seven fixed candidates. No previous leaf has to be decoded.
+If both sides of a test are evaluated, replace an invalid index
+by a fixed in-range index before the corresponding lookup and
+select the identity on a miss. The time of a scan thus need not
+depend on whether an index was valid.
+
+\paragraph{From the frame to the physical instruction.}
+The remaining \(12\) and \(2p+9\) bits, also present in the
+remainder modulo \(\Lambda\) in region 3, give the elementary gate
+slot and the time inside it. The former selects a gate or an idle
+entry in a fixed finite table of \emph{local} words. Only then
+rename its at most three operands using the pin addresses.
+The table does not contain physical positions. Determining the
+fetches uses at most two preceding transpositions of locations,
+each given by equality tests and selections.
+
+Divide the internal gate time by \(I\) to select one of the eight
+intervals. The central gate and a direct swap, when present, occur
+only at offset zero. For a visit to position \(j_0\), offset
+\(2j_0\) is the terminal swap. The other offsets below \(4j_0+1\)
+give reflection 1 for even offsets and 0 for odd offsets, since
+after the swap the reflections occur in reverse order. Later offsets
+are idle. This recovers precisely the routed letter, including the
+padding (\texttt{AlignedRoute.slot\_at}). All large indices here
+have \(O(s)\) bits. Finite tables have sizes independent of \(p,r,a\);
+a table on finitely many Boolean observations can be evaluated by
+testing its input patterns. A tree of height \(h\) contributes a
+single scan of its path, not \(h\) nested applications of the lemma.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{seed:simple}]
+The construction just given reads the same word that acts on the
+data. In the formalization, \texttt{ShearScan.job\_test} reads a
+job of \texttt{ShearIndex}, and \texttt{SeedVis.vreadable} reads the
+actual carry-leaf word. These tests extend to array readers, combined in
+\texttt{AllDimensions.read\_seed}. Taking the maximum of the four
+region bounds and including the fixed concatenations and the first
+letter yields one absolute bound \(B_*\) for testing any name.
+More precisely, with \(B_4\) the common bound in that theorem,
+\(B_*=\texttt{Pitch.total}(B_4)\): an address of initial bound 1
+has bounds at most \(7,13,19,25\) after successive subtractions.
+Neither the address nor the dimension is an argument of \(B_4\).
+
+Let \(l\le(s+2)^{B_*}\) be the length of the resulting scan. Put
+\[
+ d=(2B_*+2)(2a+1),\qquad K=3B_*+2 .
+\]
+As \(s\le2^{2a+1}\) and \(s\ge2\), we have
+\(l+3\le(s+2)^{B_*+1}\le2^d\). Use \(d\) bits for the scan position
+and \(B_*\) for the work state. At each position below \(l\)
+ask the scheduled bit and advance; at \(l\) go to one of two fixed
+absorbing states at positions \(l+1,l+2\), according to the result.
+After exactly \(2^d\) steps the accepting state is reached if and
+only if the name is the requested one. We have
+\(d+B_*\le K(2a+1)\). This is \texttt{ScanKit.simple} and gives
+the constant \texttt{Pitch.K} used at the next level. The scan
+position and work bits describe a reader of the word, not extra
+coordinates of the counter.
+\end{proof}

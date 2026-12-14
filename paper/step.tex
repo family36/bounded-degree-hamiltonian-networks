@@ -1,0 +1,603 @@
+\section{Absorbing one clock into the data}\label{step:section}
+
+A single instruction of the old program will take a whole lap of a
+shorter clock.  The old clock becomes part of the data, so this lap
+must work at \emph{every} old phase and with every possible value of
+the work bits.  In particular, it is not enough to simulate the
+first return to phase zero.
+
+\subsection{Interface and invariant}
+
+Fix \(m=3^p\) cells, the 64 ports \(Y\), and the \(r\) extra bits
+\(V\).  At level \(j\), put
+\[
+ \kappa=k_j=\sum_{\ell<j}s_\ell,\qquad
+ b_j=\kappa+2m+64+r,\qquad s=s_j=s(a)=2\cdot3^a.
+\]
+The logical tape in these \(b_j\) data bits consists of the \(\kappa\)
+previously absorbed bits followed by \(V\).  On absorbing the current
+clock we prepend its \(s\) bits to the entire state, hence also to
+this tape.  For \(0\le i<2^s\) write
+\(\xi=\operatorname{bin}_s(i)\), least significant bit first.
+We identify \((i,u)\) with the concatenation \(\xi u\).
+Let \(P=P_j\) be the padded list of old instruction names, and write
+\(G_g^\beta\) for the \emph{old} action of name \(g\) under the fixed
+coloring \(\beta\).  Thus \(T_\beta(P)\) takes \((i,u)\) to
+\((i+1\bmod 2^s,G_{P(i)}^\beta u)\), whereas \(E_\beta\) denotes
+the chronological product of a whole list.  In a word \(A;B\),
+\(A\) acts first.
+
+A tap table assigns to a cell index either no clock bit or one of the
+\(\kappa\) previously absorbed bits.  For an exponent \(d\) let
+\[
+ \lambda_d=3^{2d+5},\qquad
+ t_{d,h}=3^d(1+3h)\quad(0\le h<s(d)).
+\]
+Say that \(d\) is \emph{free} if every position congruent to some
+\(t_{d,h}\) modulo \(\lambda_d\) is unassigned.  We use this
+invariant:
+\begin{enumerate}
+\item The interpreter is the physical one on the stated layout.
+All names are legal, and \(P(i)=R\) if and only if \(i=0\).
+\item All \(0\le d\le a\) are free.
+\item Either \(\kappa=0\) and \(P\) has a \(K\)-simple name function
+as in Definition~\ref{seed:branch}, or
+\(s+c+1\le p\), where \(c=23\).
+\end{enumerate}
+The last alternative concerns space for a table, not its contents.
+This is the syntactic condition in \texttt{Invariant.Ready} together
+with legality and the rule for \(R\).  It imposes no condition on a
+trajectory.  With \(K\) from Proposition~\ref{seed:simple}, set
+\[
+ B_d(a)=2^{d(2a+1)^2},\quad
+ e=44+\bigl(14+2K(K+1)\bigr),\quad D=22+e,\quad H=25D+5 .
+\]
+
+\begin{proposition}[One physical step]\label{step:step}
+Suppose \(P\) satisfies the invariant and, with
+\(a'=\lfloor a/2\rfloor\), assume
+\[
+ a\ge 2H,\qquad 2a+5\le p,\qquad s(a')+c+1\le p.
+\]
+There is a word \(Q=P_{j+1}\) on the same alphabet, of unpadded
+length at most \(B_D(a)\le 2^{s(a')}\), satisfying the invariant
+at exponent \(a'\) with \(k_{j+1}=s+\kappa\).  The word and the new
+tap table are chosen independently of \(\beta\).  After padding on the
+right by identity names,
+\begin{equation}\label{step:identity}
+                 E_\beta(Q)=T_\beta(P)
+                 \quad\text{on }\{0,1\}^{s+b_j}.
+\end{equation}
+For a direct name test the equality holds for every \(\beta\).
+Otherwise it holds for every \(\beta\) storing the padded names of
+\(P\) as in~\eqref{cl:store}, and \(s+c+1\le p\).
+\end{proposition}
+
+We prove the proposition in parts.  The special instruction \(R\)
+requires its own construction: the selection trick for the ordinary
+instructions uses involutions, and we do not assume that \(R\) is one.
+
+\subsection{One unconditional ring instruction and its repair}
+
+Abbreviate \(\lambda=\lambda_a\) and \(t_h=t_{a,h}\).  We have
+\(\lambda\mid m\) and \(\lambda=(243/4)s^2\le64s^2\).
+All the \(t_h\) lie in \([0,\lambda)\) and are distinct.  Moreover
+every index congruent to \(t_h\) has exact 3-adic valuation \(a\).
+Consequently different exponents never compete for a tap
+(\texttt{Wiring.unique\_tap}).  Since \(a>0\), none of these
+positions is reserved for a port or an extra-bit mask.
+
+Shift every old tap reference by \(s\), so it still points to its old
+bit, and connect the entire class \(t_h\bmod\lambda\) to prefix
+bit \(\xi_h\).  For fixed tape and port values let \(v\) be the old
+edge mask, \(w\) the new one.  Freeness and the physical rule at
+multiples of three give
+\begin{equation}\label{step:mask}
+ w_t=\begin{cases}
+ 1-\xi_h & t\equiv t_h\pmod\lambda,\\
+ v_t & \text{otherwise},
+ \end{cases}
+ \qquad v_t=1\quad(t\equiv t_h\pmod\lambda).
+\end{equation}
+Here and below the cell index \(t\) is cyclic modulo \(m\).
+No other periodicity of \(v\) or \(w\) is assumed.  At an untapped
+multiple of three the mask is one.  At a nonmultiple it is the
+corresponding port or the AND of the designated group of at most
+16 extra bits, with empty conjunction true.  The mask is read from
+these wires, not stored in additional state.
+
+\begin{lemma}[Selecting the old ring]\label{step:select}
+There is an ordinary word \(F_a\) (only legal letters other than
+\(R\)), of length at most \(2^{37}s^7\), such that \(R;F_a\) on the
+new machine fixes the prefix and acts on the old data as \(R_v\)
+when \(i=0\), and as the identity otherwise.
+\end{lemma}
+
+\begin{proof}
+First consider the required inverse sweep, then its implementation.
+Write the cell alphabet as \(\{\perp,0,1,-1\}\), with the last three
+symbols in \(\mathbb F_3\), and put \(\operatorname{val}(\perp)=0\).
+The one physical occurrence of \(R\) applies \(R_w\) of~\eqref{ring:sync}.  On a live cell
+it adds \(w_t\operatorname{val}(u_{t+1})\) to \(u_t\), using the
+previous row throughout; a dead cell stays dead.  If \(\xi=0\),
+this already gives \(R_v\).  Otherwise the least \(h\) with
+\(\xi_h=1\) gives cuts at all indices in class \(t_h\).  Those cells
+still have their old values.
+
+For every candidate \(h=0,\ldots,s-1\) in order, and for each
+\(d=1,\ldots,\lambda-1\) in order, take
+\(b=t_h-d\bmod\lambda\).  For \(t\equiv b\) define the fixed offsets
+\(\delta_\ell=t_\ell-b\bmod\lambda\) in \([0,\lambda)\).
+On the triple starting at \(t\), subtract the value of the second
+cell from the first if the first is live and
+\begin{equation}\label{step:literals}
+ w_t=1,\qquad w_{t+\delta_h}=0,\qquad
+ w_{t+\delta_\ell}=1\quad(0\le\ell<h).
+\end{equation}
+The other two cells do not change.  These are at most \(s+1\)
+mask literals.  The offset tests select exactly the first nonzero
+bit, by~\eqref{step:mask}.  The test of \(w_t\) itself uses the
+actual local mask, which can differ between triples in this class.
+
+For the selected \(h\), after layer \(d\) all cells at forward
+distance at most \(d\) from the next cut of this class are restored;
+the rest are still as just after \(R_w\).  Indeed distance zero was
+already correct, and the right neighbor of a cell at distance \(d\)
+has distance \(d-1\).  Thus the subtraction uses its old value.
+Additional cuts and dead cells require no exception to this induction.
+All other candidate sweeps act trivially; if the prefix is zero every
+sweep does.  This proves the desired action at the level of parallel
+subtractions (\texttt{Sweep.scan\_progress}, \texttt{Sweep.ring\_step}).
+
+\medskip\noindent
+\emph{Selecting a residue class.}
+We detail how to implement a layer without a letter for its modulus,
+offsets, or list of tests.  For \(r_0=1,2\) the fixed color
+\(C_{r_0}\) consists of triple starts whose least nonzero ternary
+digit has value \(r_0\) and positive position.  Position zero here
+means the units digit; index zero belongs to neither color.
+Let \(q=\lambda/3=3^{2a+4}\).  Then
+\[
+ t\in C_1,\quad (t+q)\bmod m\in C_2
+ \quad\Longleftrightarrow\quad t\equiv q\pmod\lambda .
+\]
+Indeed a lower nonzero digit would be unchanged by the addition,
+a higher first digit would give a new digit 1, and at the position
+of \(q\) a digit 1 becomes 2.  Reduction modulo \(m\) does not affect
+these digits (\texttt{Wiring.selector}).
+
+A pair of ring reflections translates by one cell in either direction.
+Use the color-1 exchange of two triple patterns \(A,B\), then
+the color-2 exchange of \(B,C\) conjugated by a translation taking
+each start \(t\) to \(t+q\), and repeat the pair.  As \(3\mid q\)
+both actions respect the same partition into triples.  Off the
+intersection each exchange cancels.  On it the chronological word
+\((A\,B);(B\,C);(A\,B);(B\,C)\) is the cycle \((A\,B\,C)\).
+Conjugate the whole word by the forward distance \(\delta<\lambda\)
+from \(b\) to \(q\) modulo \(\lambda\).  The triples starting in
+class \(b\) are disjoint, including across the end of the ring.
+The length is \(4\delta+8q+4\le7\lambda\)
+(\texttt{ClassGate.class\_cycle}).
+
+Two such cycles give a double transposition, at cost \(14\lambda\):
+\((A\,C\,D);(A\,C\,B)=(A\,B)(C\,D)\).
+To transpose two symbols of the first cell alone, pair the 16
+possible contents of the other two cells into eight pairs, using
+one double transposition per pair.  In particular a bit swap,
+a low-to-high CNOT, or a high-bit flip at all selected starts costs
+at most \(224\lambda\), since each is a product of at most two
+transpositions on the first cell.
+
+\medskip\noindent
+\emph{Reading a mask literal.}
+Temporarily count as one operation the XOR of \(w_t\) into the low
+bit at every \(t\).  This operation expands to the nonreserved
+bulk XOR and the 64 reserved-edge CNOTs, 65 letters in all.
+Conjugating it by a translation of \(d<\lambda\) gives a plane
+\(M_d\) adding \(w_{t+d}\) at every low bit, at cost \(4d+1\)
+before expansion.  Translations move only cell data, not mask wiring.
+If \(C_b\) is the low-to-high CNOT on starts of class \(b\), then
+\[
+                         M_d;C_b;M_d;C_b
+\]
+adds \(w_{t+d}\) only to the high bits at these starts.  The low bits
+are restored: the two contributions to a high bit are the original
+low bit XOR the mask, and the original low bit.  For a negative
+literal append the unconditional high-bit flip there.  Either
+literal thus controls a high-bit flip \(J\) at cost at most
+\(2(4d+1)+3\cdot224\lambda\le680\lambda\).
+
+This controlled flip can be confined to four specified triple
+patterns.  On the four patterns with both trailing cells dead,
+\(J=(\perp\,1)(0\,{-1})\) in first-cell notation.  Let
+\(\sigma=(\perp\,0\,1)\) on those four, fixing all other patterns.
+Execute \(\sigma^{-1};J;\sigma;J\), using the same literal to
+control both \(J\)'s.  A false literal gives the identity.  For a
+true one the result is \((\perp\,{-1})(0\,1)\) on these patterns;
+elsewhere the flips cancel, since they preserve the trailing cells.
+To move the four named points to any desired four, place them one
+at a time by conjugating with a 3-cycle that sends the current point
+to the required point and fixes previously placed points.  There is
+always a third available pattern among the 64.  At most four such
+conjugations give a literal-controlled double transposition for
+\((2\cdot680+14+4\cdot14)\lambda=1430\lambda\) operations.
+No trailing cell actually has to start dead.
+
+\medskip\noindent
+\emph{Conjunction and subtraction.}
+For six distinct patterns numbered \(1,\ldots,6\), set
+\[
+ D_0=(1\,2)(3\,4),\quad D_L=(1\,3)(4\,2),\quad
+ D_R=(3\,4)(5\,6).
+\]
+Then \(D_R;D_L;D_R;D_L=D_0\), and the product becomes the
+identity if either factor is suppressed in both occurrences.
+The same identity holds with any renaming of the six points.
+As in Lemma~\ref{seed:tree}, apply it to the halves of a conjunction,
+recursing on each half and padding
+to a power of two with \emph{true} tests.  For \(l\) literals the
+tree has at most \(4(l+1)^2\) leaf occurrences, so the cost is
+at most \(5720(l+1)^2\lambda\).  This calculation is local to each
+triple: the tests read only tape and ports, which have not changed.
+It does not require distinct triples to see the same truth values.
+
+A 3-cycle is the product of two double transpositions using a common
+auxiliary transposition.  For subtraction there are eight cycles:
+for each of the two nonzero neighbor values and each of the four
+third symbols, cycle the three live first symbols in the direction
+of subtraction.  The other patterns are fixed.  Use the conjunction
+in~\eqref{step:literals} for all eight.  With the planes expanded,
+a layer costs at most
+\[
+ 65\cdot16\cdot5720(l+1)^2\lambda
+        \le 2^{25}s^2\lambda,\qquad l\le s+1.
+\]
+Multiplying by \(s(\lambda-1)\) gives at most \(2^{37}s^7\).
+This accounts for the entire fixed word, even the sweeps that will
+cancel.  These constructions are formalized in
+\texttt{MaskGate.literal\_double}, \texttt{MaskGate.minus\_macro}
+and \texttt{Phase.select\_ring}.
+\end{proof}
+
+\subsection{Selecting an ordinary instruction}
+
+For an ordinary name \(g\), write \(U=G_g^\beta\).  We will choose a
+port \(z\) that \(U\) preserves and whose flip commutes with \(U\).
+The old operation \(U\) is an involution.  Suppose there are ordinary
+words, on the enlarged machine, for the two actions
+\[
+ Q_g:\ z\gets z\oplus f_g(i),\qquad
+ C_z(U):\ u\gets U^{z}u,\qquad
+ f_g(i)=\mathbf{1}_{\{P(i)=g\}} .
+\]
+Here \(Q_g\) fixes everything else and both words fix the prefix.
+Then
+\begin{equation}\label{step:dirty}
+                       Q_g;C_z(U);Q_g;C_z(U)
+\end{equation}
+restores the borrowed port and applies \(U^{f_g(i)}\).  Indeed the
+control values are \(z_{\mathrm{in}}\oplus f_g(i)\) and \(z_{\mathrm{in}}\),
+and the two exponents add modulo two.  This is \texttt{Dispatch.dirty}.
+The identity is about the completed subwords.  Their internal work
+bits may overlap and need not be clean.
+
+\subsection{Two ways to compute the name test}
+
+\begin{lemma}[Name query]\label{step:query}
+For any name \(g\) and any port \(z\), \(Q_g\) is realized by an
+ordinary word of length at most \(B_e(a)\), with the coloring
+condition of Proposition~\ref{step:step}.
+\end{lemma}
+
+\begin{proof}
+\emph{Direct test.}
+By \(K\)-simplicity, the desired predicate is acceptance at
+exactly \(2^d\) transitions of a machine with \(w_0\) state bits,
+\(w_0,d\le K(2a+1)\).  In each state a transition reads at most
+one specified input bit.  For fixed source and target states the
+one-step transition predicate has formula depth at most one.
+If \(F_t(u,v)\) is reachability in exactly \(2^t\) steps, use
+\[
+ F_{t+1}(u,v)=
+ \bigvee_{w\in\{0,1\}^{w_0}}
+       \bigl(F_t(u,w)\wedge F_t(w,v)\bigr).
+\]
+Balancing the disjunction gives depth at most \(h=1+d(w_0+1)\)
+for the start-to-accept test.  The machine states are indices of a
+formula constructed in advance, not registers added to the network.
+
+On three ports, one of them \(z\), a desired double transposition
+can now be made conditional on the formula.  Use the six-point
+identity in the preceding proof for AND.  Negation appends one
+unconditional copy of the desired involution.  For OR, complement
+the two child tests, apply the AND construction, and complement
+the output.  Thus the number of literal or unconditional double
+transpositions at depth \(h\) is at most \(3\cdot4^h-2\):
+the worst recurrence is \(L_{h+1}\le4L_h+5\), with \(L_0=1\).
+A flip of \(z\) is the product of two double transpositions, one
+for each fixed value of the second port, pairing the two values
+of \(z\) for each value of the third port.
+
+Here a literal is an uncomplemented input bit; negation is handled above. Each transposition of two 3-bit patterns controlled by such a bit or by the constant one costs at most 14 elementary gates before tape access.
+Move a differing coordinate to the first position; use at most two
+CNOTs from the first bit to make the other two coordinates agree
+on the pair, and at most two NOTs to make both equal to one.
+Denote the three bits now by \(A,B,C\), and borrow a fourth port
+\(v\).  For literal input \(x\) execute
+\[
+ v\gets v\oplus BC,\qquad A\gets A\oplus xv,
+ \qquad v\gets v\oplus BC,\qquad A\gets A\oplus xv .
+\]
+This adds \(xBC\) to \(A\) and restores \(v\); for the constant
+one use a CNOT in place of the second gate and its repeat.  Undo
+the preparation.  Bringing any prefix bit to the tape head and
+back costs at most \(4s\) letters by paired tape reflections.
+The full cost is bounded by
+\[
+ (4s+1)\,168\cdot4^{1+d(w_0+1)}
+       \le B_{14+2K(K+1)}(a).
+\]
+Indeed, for \(t=2a+1\), \(s\le2^t\) and
+\(d(w_0+1)\le K(K+1)t^2\).  The four ports can be chosen distinct
+with any prescribed first port.  This is
+\texttt{Formula.initial\_decoder} and its physical realization
+\texttt{FormulaMachine.simple\_machine\_tight}.
+
+\medskip\noindent
+\emph{Static table.}
+Now assume \(s+c+1\le p\).  The address \(\alpha\) has ternary
+digits, from low to high,
+\[
+                 \xi,\quad \tau(g),\quad 1,\quad 0,\ldots,0,
+\]
+where \(\tau(g)\) is the \(c\)-bit tag.  The color rule
+\(\beta(\alpha)=f_g(i)\) is exactly the single-level condition
+\texttt{Bridge.HasWord}.  A ROM instruction XORs \(\beta(t)\)
+into the low bit of every cell \(t\) in parallel.  We need to
+extract one of these constants into \(z\) without assuming that
+any cell is zero.
+
+For digit position \(h\), let \(S_h\) permute the cells by
+interchanging the ternary digits 0 and 1 at that position, fixing
+2.  Its \(z\)-controlled version is a conjugate of the controlled
+units-digit exchange by \(h\) rotations of the digit positions.
+Each rotation takes two digit reflections.  To apply \(S_h\)
+according to address bit \(\alpha_h\), XOR that bit into \(z\),
+apply the controlled \(S_h\), and repeat both instructions.
+The bit is either a constant or is fetched by bringing a prefix
+bit to the tape head, XORing it into \(z\), and returning the tape.
+The paired action restores \(z\) and is \(S_h^{\alpha_h}\), whatever
+the incoming value of \(z\).
+
+These digit permutations commute.  Their product \(W\) is an
+involution taking cell zero to \(\alpha\).  The word
+\(J=W;\mathrm{ROM};W\) therefore XORs a permuted array of
+constants into the low bits, in particular \(\beta(\alpha)\)
+at cell zero.  With \(C\) the CNOT from that low bit to \(z\), use
+\[
+                              J;C;J;C .
+\]
+The two CNOTs read the changed and original low bits.  Their XOR
+is the requested constant; the two visits restore \emph{all} cells.
+The second visit works even though the first CNOT may have altered
+the very port used for addressing.
+
+For \(n_*=s+c+1\) the walk costs at most \(16n_*^2\), by summing
+two fetches and two controlled digit exchanges per position, each
+of length at most \(4h+1\).  The query costs at most
+\(64n_*^2+4\le2^{20}s^2\) since \(n_*\le25s\)
+(\texttt{RomHW.query}).  It uses no knowledge of the colors outside
+the requested address.  In particular, if the old instruction is
+itself a ROM operation, the query restores the old data before that
+operation is selected; both use exactly the same \(\beta\).
+\end{proof}
+
+\subsection{Reconstructing an old operation under one more control}
+
+\begin{lemma}[Controlled old gates]\label{step:gates}
+For each legal \(g\ne R\) there is a port \(z\) with the properties
+required in~\eqref{step:dirty} and an ordinary word of length at most
+\(B_e(a)\) realizing \(C_z(G_g^\beta)\) for every coloring.
+\end{lemma}
+
+\begin{proof}
+We check the dictionary by types.  The main issue is that the same
+physical instruction name need not have the same action after the
+prefix and taps have been inserted.
+
+\medskip\noindent
+\emph{Terminal gates.}
+The old terminals are the ports, the two bits of cell zero, and the
+old tape head if present.  A gate requiring an absent head acted as
+the identity and is implemented by the empty word, not by using a
+new clock bit.  The identity name also needs no letters.  Otherwise
+choose \(z\) and a second port outside the at most three terminals
+of the gate.  Ordinary NOT, CNOT, Toffoli and SWAP with distinct
+operands are involutions independent of \(z\).  Under an additional
+control they need, respectively, a CNOT, a Toffoli, a three-control
+flip, or three controlled CNOTs.  The three-control flip uses the
+four-gate calculation in the proof of Lemma~\ref{step:query}, with
+the second port borrowed.  Move the old head to the new head by
+\(s\) left shifts, execute the local gates, and reverse the shifts.
+The length is at most \(4s+12\) (\texttt{Light.gates}).
+
+For a reserved-edge CNOT from port \(h\), choose distinct ports
+\(z,v\) different from \(h\).  Swap \(h,v\); XOR \(zv\) into \(h\);
+execute the reserved-edge CNOT for \(h\); repeat the XOR and that
+CNOT; swap back.  The two contributions to the same cell are
+\(v_{\mathrm{in}}\oplus z h_{\mathrm{in}}\) and \(v_{\mathrm{in}}\).
+All ports return to their original values.  This six-letter word
+is \texttt{PortGate.pulse}.
+
+\medskip\noindent
+\emph{Cell operations.}
+First treat the underlying uncontrolled operation of each heavy name.
+Ring reflections, permutations of the ternary digit positions by
+reflection, exchange of the units digits 0 and 1, the fixed-color
+triple transpositions, and the ROM XOR have unchanged actions.
+Each is an involution independent of every port and has a physical
+one-port-controlled version.  This includes arbitrary, even equal,
+patterns in a triple exchange (\texttt{FixedHeavy}).
+
+The nonreserved bulk XOR is also independent of every port, because
+it omits precisely the reserved edges.  But it now reads \(w\)
+instead of \(v\).  Execute the new bulk once.  For each class
+\(t_h\bmod\lambda\), let \(S\) swap low and high bits there, \(C\)
+be the low-to-high CNOT there and \(J\) flip the high bit there.
+Write \(M\) for the new nonreserved bulk.  Append
+\[
+                        S;M;C;M;C;J;S .
+\]
+Away from the class the two bulk operations cancel.  On the class,
+\(M;C;M;C\) adds \(w_t\) to the high bit; the flip and the two
+swaps give a net addition of \(1\oplus w_t\) to the original low
+bit.  This changes the first bulk contribution to \(1=v_t\),
+as required.  The point gates here use only reflections and colored
+exchanges from Lemma~\ref{step:select}, not reserved ports.  Thus
+one may guard \emph{each} letter by the same port.  The length is
+at most
+\[
+                   (7s+1)224\lambda\le 2^{17}s^3
+\]
+by the class construction (\texttt{Phase.bulk\_run}).
+
+\medskip\noindent
+\emph{Reflection of the old tape.}
+The old tape has length \(b=\kappa+r\).  It is the suffix of the
+new tape \(\xi y\), with \(|y|=b\).  For \(b=0\) use the empty
+word.  For \(b>0\) we must reflect the suffix by the index rule
+\(t\mapsto c_0-t\bmod b\), \(c_0\in\{0,1\}\), leaving the prefix
+intact.  We give costs independent of \(b\).
+
+Using a port distinct from the control, exchange the bit at distance
+\(d\) from the head with the port by rotating, swapping and returning,
+at cost \(4d+3\).  Preceding and following this by a head-port swap
+exchanges the head with position \(d>0\) and restores the port, at
+cost \(4d+9\).  To reverse the first \(s\) bits, exchange the ends,
+rotate left once, recursively reverse the first \(s-2\) bits, and
+rotate back.  Lengths zero and one need no action, so the cost is
+at most \(s^2+7s\).  Reverse the whole tape (one reflection and
+one shift), rotate right by \(s\), then reverse the first \(s\)
+bits.  The successive tapes are
+\[
+ \xi y \ \longmapsto\ y^{\mathrm{rev}}\xi^{\mathrm{rev}}
+ \ \longmapsto\ \xi^{\mathrm{rev}}y^{\mathrm{rev}}
+ \ \longmapsto\ \xi y^{\mathrm{rev}}.
+\]
+A right shift of the suffix alone takes one whole right shift,
+then \(s\) adjacent exchanges to slide the incoming bit past
+\(\xi\).  Each exchange at the head costs 13 letters; for the
+next exchange rotate left once and finally unwind these rotations.
+This costs at most \(17s+2\).  After suffix reversal, one such
+shift for \(c_0=0\), two for \(c_0=1\), give the desired reflection.
+Use the controlled reflections and replace each CNOT of the port
+swaps by a Toffoli with the same additional control.  The resulting
+length is at most \(s^2+43s+7\le2^7s^2\)
+(\texttt{SuffixMachine.controlled\_eq}).  Intermediate tape
+permutations need not leave mask values fixed: no mask operation
+occurs in this word.
+
+\medskip\noindent
+\emph{A heavy name already guarded by a port.}
+For every bare operation \(U_0\) just treated, the controlled word
+works for any control port and has length at most \(2^{17}s^3\).
+The action of \(U_0\) is an involution, fixes every port, and
+commutes with each port flip.  If the old instruction is already
+\(U_0^h\) for port \(h\), take two other distinct ports \(z,v\).
+Execute twice the pair
+\[
+                v\gets v\oplus zh;\qquad C_v(U_0).
+\]
+The result is \(U_0^{zh}\) and every port is restored.  The
+one-control implementation may borrow other ports internally,
+because its stated action holds for every input.  Thus the alphabet
+needs no doubly guarded heavy instructions
+(\texttt{PortControl.from\_bare}).  The original guarded action
+still preserves \(z\) and commutes with its flip.  These cases
+exhaust the ordinary names.  The largest of the displayed lengths,
+including the doubling here, fits \(B_e(a)\) since
+\(s\le2^{2a+1}\) and \(e\ge44\) (\texttt{Synthesis.gates}).
+\end{proof}
+
+\subsection{Increment, assembly and length}
+
+\begin{lemma}[Prefix increment]\label{step:increment}
+An ordinary word of length at most \(2^7s^4\) increments the first
+\(s\) tape bits modulo \(2^s\), restoring all other bits.
+\end{lemma}
+
+\begin{proof}
+For \(t=s-1,s-2,\ldots,0\), flip bit \(t\) conditioned on all
+lower bits being one.  The descending order ensures that every
+carry test sees the original lower bits.
+
+A flip with at most two controls is elementary.  For more controls
+write their list as \(h,A,B\), splitting the list after \(h\) as
+evenly as possible into \(A,B\).  Given target \(t\) and borrowed
+bit \(v\), let \(M\) flip \(v\) controlled by \(h,A\), borrowing
+\(t\); let \(L\) flip \(t\) controlled by \(v,B\), borrowing \(h\).
+In \(M;L;M;L\) the two uses of \(L\) see \(v\) toggled and
+untoggled by the first conjunction.  Their net effect on \(t\)
+is the desired conjunction of all controls; \(v\) is restored.
+Induction applies since each subcall restores its own borrowed bit.
+With at most \(2^d+1\) controls the two subcalls each have at most
+\(2^{d-1}+1\) controls when \(d>0\); the length is at most \(4^d\).
+Choosing a covering power of two gives at most \(4s^2\) elementary
+gates per target, including the unguarded low flip.
+
+Use one port for the borrowed bit and three other ports for routing.
+For each elementary gate, exchange its distinct operands into the
+routing ports, perform the gate, and undo the exchanges in reverse
+order.  Each operand exchange costs at most \(4s+1\) letters:
+a port swap or a tape access at distance less than \(s\).
+The total length is at most
+\(s(4s^2)(6(4s+1)+1)\le2^7s^4\).
+This is \texttt{Borrow.compile\_pow} followed by
+\texttt{PrefixMachine.inc\_eq}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{step:step}]
+Use the new taps of~\eqref{step:mask}.  Form one word in the order
+\[
+ R;F_a;\ \prod_{g\ \mathrm{ordinary}}^{\longrightarrow}
+     \bigl(Q_g;C_z(G_g^\beta);Q_g;C_z(G_g^\beta)\bigr)
+     \ ;\operatorname{Inc}_s .
+\]
+Here \(z\) is chosen separately for each \(g\), the order is a
+fixed enumeration without repetition, and each displayed action stands for its word
+of physical names.  The superscript \(\beta\) specifies the
+interpretation, not a choice in the construction.  The dictionary
+enumerates names, not distinct actions.  At phase zero the initial
+block realizes the old \(R\) and every ordinary block cancels.
+At any other phase the initial block cancels and only the unique
+block for \(P(i)\) is selected.  Up to the increment, the prefix
+is restored at each block boundary.  Hence the product is exactly
+\((i,u)\mapsto(i+1\bmod 2^s,G_{P(i)}^\beta u)\), even for phases
+assigned the identity by padding.
+
+For \(f,d\ge0\), \(2^f s^d\le B_{f+d}(a)\).  The ordinary
+dispatch blocks therefore cost at most \(4B_e(a)\) each, and the
+same bound covers \(1+2^{37}s^7\) for the special block and
+\(2^7s^4\) for the increment.  Even counting all \(842939\)
+dictionary names before filtering,
+\[
+        |Q|\le 4(842939+2)B_e(a)
+              \le 2^{22}B_e(a)\le B_D(a).
+\]
+To see that the padding fits, put \(u_0=a'\ge25D+5\).  Then
+\(2a+1\le7u_0\) and
+\[
+ D(2a+1)^2\le 49D u_0^2\le2u_0^3\le2\cdot3^{u_0}=s(a').
+\]
+The penultimate inequality uses \(v^3\le3^v\) for integers \(v\ge5\),
+by induction.  Right padding by identities preserves the product
+and introduces no occurrence of \(R\).
+
+All other letters are ordinary, and \(R\) is the very first
+letter.  Since \(a'<a\), valuation separation leaves every
+\(d\le a'\) free; the next table fits by hypothesis.  Thus the
+whole invariant propagates.  The physical blocks, invariant update
+and padded product are respectively
+\texttt{Synthesis.stages}, \texttt{Invariant.blocks\_plan}
+and \texttt{Assembler.plan\_step}.
+\end{proof}

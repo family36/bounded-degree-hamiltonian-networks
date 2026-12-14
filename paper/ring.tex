@@ -1,0 +1,409 @@
+\section{The odd ring and the first counter}\label{ring:section}
+
+A cycle through the entire Boolean cube is an odd permutation. If a
+permutation acts on a proper subset of the wires, independently of the
+remaining wires, and fixes the latter, its sign is positive: it acts in
+an even number of identical copies. Thus ordinary reversible gates of
+bounded arity, even with arbitrary routing by wire swaps, cannot by
+themselves give the desired cycle on a large cube. This argument does
+not apply to a simultaneous update merely because each \emph{row}
+reads few wires. We construct one such update and identify the odd part
+of its action exactly.
+
+We use chronological order in words: $F;G$ has map $G\circ F$.
+The distinguished letter $R$ of the fixed alphabet $\Gamma$ will occur
+once, at the very beginning of the word. In this section the other
+operations are specified at the level of logical gates. In particular,
+a long conjunction used as a guard is \emph{not} a primitive letter.
+
+\subsection{A simultaneous update on four symbols}
+
+Let $m=3^p$, write $L=m-1$, and index cells by $0,\ldots,L$, cyclically
+when taking neighbors. Each cell is a pair $(x_i,y_i)$ of physical bits.
+The symbols and their values are
+\[
+\begin{array}{c|cccc}
+ (x_i,y_i)&00&10&01&11\\ \hline
+ \text{symbol}&\bot&0&1&-1\\
+ \ell_i&0&1&1&1\\
+ u_i&0&0&1&-1
+\end{array}
+\]
+where $\ell_i$ records whether the symbol is live and $u_i$ is its
+value in $\mathbb F_3$. The dead symbol $\bot$ supplies zero to a
+neighbor but is distinct from the live zero. This is a bijective
+encoding, not a restriction on the pair.
+
+With Boolean weights $w_i$ held fixed during the update, set
+$d_i=\ell_i w_i$. The ring letter acts by
+\begin{equation}\label{ring:sync}
+ R_w:\qquad \ell_i'=\ell_i,\qquad u_i'=u_i+d_i u_{i+1}
+ \quad (0\le i<m).
+\end{equation}
+All right-hand sides use the input state. The remaining wires are
+unchanged. The edge with index $i$ points from $i+1$ to $i$. Call it
+effective if $e_i=d_i\ell_{i+1}=1$, and call it a cut otherwise.
+A live zero is not by itself a cut. The uncut condition is
+\[
+ \mathcal C=\bigwedge_{i=0}^{L} e_i
+            =\bigwedge_{i=0}^{L} d_i.
+\]
+The pattern of weights and live flags, hence every $e_i$, is invariant.
+
+At the initial stage put $k=64+r$ and $b=2m+k$. Here $b$ is the
+seed width, before adding the clocks that bring the dimension to $N$.
+The $k$ wires outside the ring, in order, are the ports
+$Y_0,\ldots,Y_{63}$ followed by the extra bits $V_0,\ldots,V_{r-1}$;
+write this list as $z$.
+Assign each $z_j$ to an edge $\lambda(j)$ and set
+\begin{equation}\label{ring:taps}
+ w_i=\bigwedge_{\lambda(j)=i}z_j,\qquad
+ \bigwedge_i w_i=\bigwedge_{j<k}z_j .
+\end{equation}
+An empty conjunction is true. The second equality needs only that
+every bit is assigned, not that the assignment is injective. In the
+construction the edges not divisible by three are enumerated by
+$\eta(q)=3\lfloor q/2\rfloor+1+(q\bmod 2)$, starting at $q=0$. We use
+\[
+ \lambda(j)=
+ \begin{cases}
+ \eta(j),&j<64,\\
+ \eta(64+\lfloor(j-64)/16\rfloor),&64\le j<k .
+ \end{cases}
+\]
+The size conditions $r<10m<16(2m/3-64)$ ensure that these indices
+exist. The first 64 edges in this enumeration each read one port; each
+remaining group reads at most 16 extra bits. The edges divisible by
+three are free for later clock taps. Each ring output bit therefore
+uses at most the four bits of cells $i,i+1$ and 16 mask inputs.
+In particular, no other input can affect that row. Neither $w_i$ nor
+$\ell_i$ is an additional state bit.
+
+\subsection{Factoring the ring on every pattern}
+
+Fix the weights and live flags for the moment. Let $B$ perform the
+additions in~\eqref{ring:sync} at $i=0,1,\ldots,L-1$ in this order,
+leaving cell $L$ alone. Each source is still unchanged when read, so
+the resulting prefix $v=(v_0,\ldots,v_{L-1})$ is the simultaneous
+one. Given this prefix and a proposed boundary value $t$, define
+\[
+ r_L(t)=t,\qquad r_i(t)=v_i-d_i r_{i+1}(t)
+            \quad(i=L-1,\ldots,0),\qquad h(v)=r_0(0).
+\]
+Taking $t=u_L$ recovers the input by a decreasing sweep, proving
+invertibility of $B$. Subtracting the recurrences at $t$ and at zero
+gives the transfer formula
+\begin{equation}\label{ring:transfer}
+ r_0(t)=h(v)+{(-1)}^L\left(\prod_{i<L}d_i\right)t .
+\end{equation}
+A single inactive row kills the boundary contribution. In particular,
+when $\mathcal C$ holds,
+$h(v)=\sum_{i<L}{(-1)}^i v_i$.
+
+Define $A$ on a prefix $v$ and a last cell by adding $d_L\,h(v)$ to the
+last value, and define $\nu$ to negate the last value on $\mathcal C$
+and do nothing otherwise. Both maps fix the prefix and preserve the
+pattern.
+
+\begin{lemma}[Odd ring factorization]\label{ring:factor}
+For every fixed mask and every odd $m$,
+\[
+ R_w=A\circ\nu\circ B,\qquad
+ R_w^{-1}=B^{-1}\circ\nu\circ A^{-1}.
+\]
+\end{lemma}
+\begin{proof}
+The prefix already agrees. Since $L$ is even, identity~\eqref{ring:transfer}
+with $t=u_L$ shows that the last output is
+\[
+ u_L+d_L\,u_0
+ =d_L\,h(v)+\left(1+\prod_{i=0}^{L}d_i\right)u_L.
+\]
+The coefficient is $1$ at a cut and $2=-1$ in $\mathbb F_3$ on an
+uncut ring. This proves the first identity. The inverse of $A$
+subtracts the same quantity, $\nu$ is an involution, and $B$ has the
+inverse just described. A dead row stays dead in both directions.
+\end{proof}
+
+In particular~\eqref{ring:sync} loses no information, including on a
+ring with many cuts. The same inverse works when the mask is supplied
+by unchanged external wires: apply it on each fiber of those wires.
+No assumption of independence among the weights is needed.
+
+\begin{corollary}[Isolation]\label{ring:isolate}
+Let $P$ and $D$ be the pre- and post-corrections
+\[
+\begin{array}{c|cc}
+ &\mathcal C&\neg\mathcal C\\ \hline
+ P&B^{-1}&\mathrm{id}\\
+ D&A^{-1}&B^{-1}\circ A^{-1}.
+\end{array}
+\]
+Then $D\circ R_w\circ P=\nu$. For the initial mask~\eqref{ring:taps}
+this flips just $x_L$, with control
+\begin{equation}\label{ring:raw}
+ G_0=y_L\ \wedge\ \bigwedge_{j<k}z_j\
+             \wedge\ \bigwedge_{i<L}(x_i\vee y_i).
+\end{equation}
+\end{corollary}
+\begin{proof}
+All maps preserve the pattern, so the two columns may be composed
+separately. In the first, the sweeps cancel around $\nu$; in the
+second, $D$ is the full inverse. Negation exchanges $01$ and $11$,
+fixing $00$ and $10$. Thus $y_L=1$ is precisely the local condition
+for a flip and already implies liveness of the last cell. The other
+conditions follow from~\eqref{ring:taps}.
+\end{proof}
+
+There are exactly $3^L$ transpositions in this flip: all $z_j$ and
+$y_L$ are forced to one, and each earlier pair has three choices.
+On each fixed pattern the maps $A$ and $B$ are products of translations
+of individual live trits with the other trits fixed, hence are even.
+Thus $R$ really is odd on the entire initial cube. Leaving even one
+independent extra bit out of every tap would duplicate the exceptional
+flip and spoil this parity count.
+
+\subsection{Cut recovery as a fixed word}
+
+For distinct indices $t,s$ and a sign bit $\epsilon$, write
+$g^\epsilon_{t,s}$ for the shear
+\[
+ u_t\ \longleftarrow\ u_t-{(-1)}^\epsilon d_t u_s ,
+\]
+with all other values and all flags fixed. Thus $g^0$ subtracts,
+$g^1$ adds, and toggling $\epsilon$ takes the inverse. We write
+$[Q]g$ for executing $g$ if $Q$ holds and doing nothing otherwise.
+The following lists specify the exact chronological order:
+\[
+\begin{array}{lll}
+ \mathrm{back}: &g^0_{i,i+1}, & i=L-1,\ldots,0,\\
+ \mathrm{fan}: &g^{\,i\bmod 2}_{L,i}, & i=0,\ldots,L-1,\\
+ \mathrm{rewind}(c): &g^0_{c-j,c-j+1},& j=1,\ldots,L .
+\end{array}
+\]
+In the last line subscripts are reduced modulo $m$. The back sweep
+is $B^{-1}$; the fan is $A^{-1}$ on the uncut pattern by the
+alternating sum in~\eqref{ring:transfer}.
+
+\begin{lemma}[Cut inverse]\label{ring:rewind}
+If $e_c=0$, the word $\mathrm{rewind}(c)$ inverts $R_w$ on that
+pattern. In particular it agrees there with $B^{-1}\circ A^{-1}$.
+\end{lemma}
+\begin{proof}
+Row $c$ is unchanged, either because its target is inactive or because
+its source is dead. In cyclic order $c+1,\ldots,c+m-1$ the remaining
+rows can be added sequentially: a source has not yet been updated, or
+is row $c$. Their product therefore equals the simultaneous ring.
+Subtracting in reverse order gives the specified word. Equivalently,
+when recovering row $c-j$, row $c-j+1$ has already been restored.
+Any other cut merely gives an identity step. Only the indices of the
+shears are rotated, not the contents of the cells or the mask.
+\end{proof}
+
+Set $Q_j=\bigwedge_{0\le i<j}e_i$ for $0\le j\le m$ and
+$F_c=Q_c\wedge\neg e_c$. In particular $Q_0=1$ and
+$Q_m=\mathcal C$. Apply a guard to a list by applying it to each
+shear. The complete correction words are
+\begin{equation}\label{ring:lists}
+ \begin{aligned}
+ P &: \quad [Q_m]\,\mathrm{back},\\
+ D &: \quad [Q_m]\,\mathrm{fan}\ ;\
+       [F_0]\,\mathrm{rewind}(0)\ ;\ \cdots\ ;\
+       [F_L]\,\mathrm{rewind}(L).
+ \end{aligned}
+\end{equation}
+Indeed, on a cut pattern exactly the block for the least cut is
+enabled. On an uncut pattern none of the cut blocks is enabled.
+All guards remain invariant at shear boundaries. Thus these are fixed
+lists of $L$ and $(m+1)L$ guarded shears, with no stored cut index.
+
+\begin{lemma}[Positive pulses]\label{ring:positive}
+Each guarded shear in~\eqref{ring:lists} uses at most two pulses.
+A pulse consists of an even permutation on four wires controlled
+by a conjunction of at most $k+m$ predicates on at most two wires
+each, all outside the four.
+\end{lemma}
+\begin{proof}
+For a shear $g$, use the chronological identity
+\begin{equation}\label{ring:pulses}
+ [F_c]g=[Q_c]g\ ;\ [Q_{c+1}]g^{-1}.
+\end{equation}
+If $Q_c$ is false neither pulse acts; if $Q_{c+1}$ is true they
+cancel. Otherwise just the first acts. The test for the second pulse
+is unchanged by the first. The uncut case uses $[Q_m]g$ followed
+by an idle pulse.
+
+For $[Q_j]g^\epsilon_{t,s}$ take the four wires of cells $t,s$ as
+the local block. The external tests, in the order used for indexing,
+are as follows.
+\begin{enumerate}
+ \item For each $h<k$ test $z_h=1$ if $\lambda(h)<j$ or
+       $\lambda(h)=t$; otherwise use true.
+ \item For each cell $i$, test $x_i\vee y_i$ if $i\notin\{t,s\}$
+       and $i$ is an endpoint of some edge of index less than $j$;
+       otherwise use true.
+\end{enumerate}
+The local action now subtracts ${(-1)}^\epsilon u_s$ from a live
+target, fixing a dead target. It does not read the mask. Indeed, the
+external tests include the target weight even if edge $t$ is outside
+the prefix. If either local cell is dead the action is already the
+identity, so omitting its liveness test cannot change the result.
+For two live cells the tests give exactly $Q_j\wedge w_t$.
+
+Here is a fixed factorization of that local action. For $\delta=0,1$
+let $T_\delta$ cycle the target through $10,01,11$ with source
+$(\delta,1)$, fixing every other four-bit pattern. The chronological
+list is
+\[
+ T_0\ ;\ T_\epsilon\ ;\ T_1 .
+\]
+For subtraction the source $01$ causes two positive turns and $11$
+one; for addition these multiplicities are interchanged. The other
+two sources cause no net change. For a three-cycle $(a\,b\,e)$
+use the two double transpositions
+\[
+ (b\,e)(c\,d)\ ;\ (a\,b)(c\,d).
+\]
+Here $a,b,e$ are the indicated three target patterns with the specified
+source, and $c,d,f$ are the same target patterns with source $00$.
+The sixth point $f$ is available for the guard construction. This gives
+six double transpositions per active pulse, all with the same external
+tests. None of these tests needs to inspect intermediate local values.
+\end{proof}
+
+\begin{remark}[Parallel form of the cut inverse]\label{ring:parallel}
+The recovery invariant of Lemma~\ref{ring:rewind} also applies if cuts
+are prescribed at every site of one residue class modulo $T$, where
+$T\mid m$. Leave that class fixed. For $j=1,\ldots,T-1$ subtract
+simultaneously at all targets $j$ positions to the left of that class,
+using the actual weight at each target. Each right neighbor was
+restored at distance $j-1$, so this inverts the entire update even
+when the other weights are not periodic.
+
+In particular, suppose a clock $X$ of $s(a)=2\cdot3^a$ bits is
+installed on disjoint fresh classes modulo $T$, one class per bit:
+replace the old weight $1$ on class $h$ by $1-X_h$, obtaining $w'$
+from $w$. Hold the clock and all other mask inputs fixed. After
+$R_{w'}$ run one such inverse scan per class, gated by
+$X_h\wedge\bigwedge_{j<h}\neg X_j$. The resulting action is
+\begin{equation}\label{ring:step}
+ R_{w'}\ ;\ \text{gated scans}
+ \quad=\quad
+ \begin{cases}
+ R_w,&X=0,\\
+ \mathrm{id},&X\ne0.
+ \end{cases}
+\end{equation}
+For $X=0$ the mask is unchanged and no scan acts. Otherwise exactly
+the first set bit selects a class of cuts. This proves the required
+map identity; realizing the tests and parallel scans in $\Gamma$ is a
+separate step.
+\end{remark}
+
+\subsection{From the isolated flip to a counter}
+
+Order the $b$ bits, from least to most significant, as
+\begin{equation}\label{ring:order}
+ (\xi_0,\ldots,\xi_{b-1})=
+ (z_0,\ldots,z_{k-1},\ x_0,\ldots,x_{L-1},\
+   y_0,\ldots,y_{L-1},\ y_L,x_L).
+\end{equation}
+Write $\operatorname{Inc}_b$ for addition of one modulo $2^b$ in
+this order. The first task is to change the control in~\eqref{ring:raw} to the AND of \emph{all} bits below $x_L$.
+
+For $0\le t\le L$ put
+\[
+ G_t=y_L\ \wedge\ \bigwedge_{h<k}z_h\
+ \wedge\ \bigwedge_{i<t}(x_i\wedge y_i)\
+ \wedge\ \bigwedge_{t\le i<L}(x_i\vee y_i).
+\]
+Let $E_i$ be the conjunction in $G_i$ with the factor $y_L$ and
+the entire test on pair $i$ omitted. For $i=0,\ldots,L-1$, in
+increasing order, apply the patch
+\begin{equation}\label{ring:patch}
+ x_L\ \longleftarrow\
+ x_L\oplus\bigl(E_i\wedge y_L\wedge(x_i\oplus y_i)\bigr).
+\end{equation}
+The external controls are $k$ bit tests followed by $L$ pair tests,
+with true in slot $i$. The four-bit action on $(x_i,y_i,x_L,y_L)$
+is the double transposition
+\[
+ (1001\ \,1011)(0101\ \,0111).
+\]
+In particular the local tests have not been left inside the external
+guard. The other two points needed to name a six-point frame may be
+taken to be $0000,0010$.
+
+Next, for $i=b-2,b-3,\ldots,1$, use the three-bit block
+$(\xi_i,\xi_{i+1},\xi_{i-1})$. Under the external test
+$\bigwedge_{j<i-1}\xi_j$, toggle its first bit by its last.
+This is the double transposition $(001\ \,101)(011\ \,111)$;
+two additional points are $000,100$. The higher bit $\xi_{i+1}$
+is unrestricted and returned unchanged. Finally apply NOT to
+$\xi_0$. Denote the chronological product of the patches, descending
+three-bit gates and final NOT by $H$.
+
+\begin{proposition}[Initial carry]\label{ring:carry}
+For every assignment of all $b$ bits,
+\[
+ H\circ\nu=\operatorname{Inc}_b,\qquad
+ H\circ D\circ R_w\circ P=\operatorname{Inc}_b .
+\]
+\end{proposition}
+\begin{proof}
+The difference $G_i\oplus G_{i+1}$ is exactly the control in~\eqref{ring:patch}, since OR and AND differ precisely on $10,01$.
+No patch changes a control. Starting with the flip by $G_0$, the
+controls telescope to $G_L$, the correct carry into bit $b-1$.
+When bit $i$ is reached in descending order, all bits below it
+still have their input values. The external test together with
+$\xi_{i-1}$ therefore toggles $\xi_i$ exactly when every lower
+input bit is one. This is binary increment, including wraparound
+on the all-ones input. Corollary~\ref{ring:isolate} gives the second
+identity.
+\end{proof}
+
+\begin{proposition}[Seed product]\label{ring:seed}
+The chronological word
+\begin{equation}\label{ring:word}
+ R_w\ ;\ D\ ;\ H\ ;\ P
+\end{equation}
+has product $P\circ\operatorname{Inc}_b\circ P^{-1}$ on the entire
+$b$-cube. It is a single cycle of length $2^b$ with its only ring
+letter at address zero.
+\end{proposition}
+\begin{proof}
+The inverse of $P$ is $B$ on $\mathcal C$ and the identity elsewhere,
+because $B$ preserves the pattern. Compose the second equality of
+Proposition~\ref{ring:carry} on the right by $P^{-1}$ and on the left
+by $P$. This also explains why the final back sweep in~\eqref{ring:word} tests the \emph{current} pattern. The carries may
+have changed the weights and live flags; no earlier pattern is saved.
+\end{proof}
+
+The specification passed to the decoder is therefore one ring letter,
+$L$ fan jobs, $m$ rows of $L$ rewind jobs, $L$ four-bit patches,
+$b-2$ three-bit carries, one NOT and $L$ back jobs, in that order.
+All conjunctions for the double transpositions test only wires outside
+their local blocks. Padding a list of such tests uses true, whereas
+padding a finished word uses identity instructions. The distinction
+matters: an unconditional local permutation need not be the identity.
+
+Under a fixed relabeling $\pi$ from~\eqref{ring:order} to the physical
+wires, the conjugating map is $\pi\circ P$. The definition of each
+weight in~\eqref{ring:taps} agrees with the corresponding physical
+port or group of at most 16 extra bits. The ring uses no positional
+color, and neither its interpretation nor the counter argument requires
+an initial value on any port, extra bit or cell. All $b$ bits belong
+to the orbit; additional clocks will enlarge the cube, not restrict it
+to a chosen starting phase.
+
+\paragraph{Formal correspondence.}
+\begingroup\raggedright
+In the namespace \texttt{ReturnFocus}, the transfer and factorization
+are \texttt{Ring.transfer} and \texttt{Ring.ring\_ANB}.
+The correction words are checked by \texttt{BeforeAfter.power\_wires}.
+The pulse identities are \texttt{ShearGate.first\_difference},
+\texttt{ShearGate.local\_ok} and \texttt{ShearGate.frame\_ok}.
+The parallel identity is \texttt{Sweep.ring\_step}.
+The carry and conjugacy are \texttt{Carry.ring\_increment} and
+\texttt{Carry.rotated}; \texttt{SeedRing.seed\_ring} checks the
+physical ring under the same wire relabeling as the ordinary gates.\par\endgroup
