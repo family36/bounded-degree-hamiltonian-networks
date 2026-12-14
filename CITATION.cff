@@ -1,6 +1,7 @@
 cff-version: "1.2.0"
 message: "If you use this research or software, please cite this preprint."
 title: "Hamiltonian Boolean networks of bounded in-degree"
+version: "1.0.0"
 authors:
   - family-names: Yamamoto
     given-names: Keita

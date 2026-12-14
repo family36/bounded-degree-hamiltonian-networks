@@ -1,0 +1,21 @@
+{
+  "title": "Hamiltonian Boolean networks of bounded in-degree",
+  "creators": [
+    {
+      "name": "Yamamoto, Keita"
+    }
+  ],
+  "description": "This preprint proves that an absolute bound on the number of essential inputs per output suffices for a synchronous Boolean network whose entire state space forms one cycle, in every positive dimension. The archive includes the manuscript and a Lean proof of the all-dimensions existence theorem. The work was carried out with AI assistance and has not been peer reviewed. The manuscript, documentation and records are licensed under CC BY 4.0. Lean and Python code are licensed under MIT.",
+  "keywords": [
+    "Boolean networks",
+    "automata networks",
+    "Hamiltonian dynamics",
+    "bounded in-degree",
+    "Lean"
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "version": "1.0.0"
+}
