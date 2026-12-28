@@ -1,0 +1,202 @@
+\section{A separate construction with one clock}\label{app:log}
+
+The following proof develops the one-clock argument of the first
+version~\cite[\S 2]{yamamoto2026v1}. Its estimates are independent
+of the clocks and row bounds in Theorem~\ref{thm:main}. It is a
+paper proof, separate from the accompanying Lean development.
+
+\begin{proposition}\label{prop:log}
+For every \(n\ge1\),
+\[
+ d_{\min}(n,2)\le\min\{n,\,3\lceil\log_2 n\rceil+20\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Reserve \(s=8+3\lceil\log_2 n\rceil\) clock bits. If \(n<s+6\),
+ordinary increment on all \(n\) bits already suffices. Otherwise set
+\(b=n-s\) and let \(m\) be the largest power of three with \(2m\le b\).
+Thus \(m\ge3\) and \(0\le b-2m<4m\).
+Arrange the \(b\) data bits on a line in \(m\) successive blocks
+\((L_i,H_i,C_i)\) indexed from 0 to \(m-1\). Here \(L_i,H_i\)
+are single bits, and the lists \(C_i\) partition the \(b-2m\)
+remaining bits, at most four per block. An ordinary gate permutes
+the values of a register of at most five bits and leaves the other
+bits untouched. Initially allow arbitrary positions.
+
+\paragraph{The effect of \(m\) ring operations.}
+We use a variant of the trit ring of~\cite{yamamoto2026odd}.
+Encode a symbol by \(a_i=L_i+2H_i\), let \(w_i\) be the conjunction
+of \(C_i\) (one for an empty list), and put \(t(0)=0\),
+\(t(a)=a-1\) for \(a\ne0\). One simultaneous operation \(R\)
+fixes all the \(C_i\) and the zero symbols and replaces every
+nonzero symbol by
+\[
+  1+\bigl((a_i-1+w_i\,t(a_{i+1}))\bmod 3\bigr)
+\]
+using cyclic indices. The set of nonzero symbols is invariant. On
+that set the trits \(a_i-1\) evolve by \(I+W\) over
+\(\mathbb F_3\), with \((Wv)_i=w_iv_{i+1}\) and a missing neighbor
+contributing zero. Every path of length \(m\) passes through all
+edges. Thus \(W^m=I\) if every symbol is nonzero and all controls
+are one, and \(W^m=0\) otherwise. As \(m\) is a power of three,
+\((I+W)^m=I+W^m\) by repeated cubing.
+
+In the first case \(R^m\) therefore negates all the trits, exchanging
+symbols 2 and 3. In the second case it fixes the data. In particular
+\(R^{2m}=I\). Write \(P_i\) for the toggle of \(L_i\) conditioned on
+\(H_i=1\), all control bits being one, and \(a_k\ne0\) at every
+\(k\ne i\). Then \(R^m=\prod_i P_i\). The factors commute because
+each preserves the three classes \(\{0\},\{1\},\{2,3\}\).
+
+\paragraph{How to control a toggle.}
+A borrowed bit may start with either value and must end with that
+same value~\cite[Definition~3]{xu2015}. We adapt the
+multiple-control construction of Barenco et al.%
+~\cite[Lemmas~7.2--7.3]{barenco1995} to predicates on blocks.
+Suppose \(k\) predicates are given on pairwise disjoint nonempty
+blocks of one or two bits, with a target and a borrowed bit \(z\)
+outside these blocks. We can toggle the target by their conjunction
+using at most \(8b\) ordinary gates.
+
+First consider \(h\) predicates \(p_1,\ldots,p_h\) with
+\(\max(0,h-2)\) distinct temporary bits available outside these
+blocks and the target. For \(h\le2\) one gate suffices, including
+for the empty conjunction. For \(h\ge3\) perform
+\[
+ d_1\gets d_1\oplus p_1p_2,\qquad
+ d_j\gets d_j\oplus d_{j-1}p_{j+1}\quad(2\le j\le h-2)
+\]
+in order, toggle the target by \(d_{h-2}p_h\), and reverse the
+updates of the temporary bits. Repeat the entire sequence omitting
+the update of \(d_1\) in both directions. The two forward passes
+start with the same temporary values. At the target gates the two
+values of \(d_1\) differ by \(p_1p_2\), and by induction the two
+values of \(d_j\) differ by \(p_1\cdots p_{j+1}\). The combined
+toggle is exactly \(p_1\cdots p_h\). Every temporary bit is restored.
+The two passes together cost \(4h-8\) gates, each using at most
+five bits.
+
+For \(k\ge3\) split the predicates into two groups of sizes
+\(u'=\lceil k/2\rceil\) and \(v'=k-u'\), with conjunctions \(A,B\).
+Twice perform the pair
+\[
+        z\gets z\oplus A,\qquad
+        \text{target}\gets\text{target}\oplus zB .
+\]
+The first group can borrow \(u'-2\le v'\) bits from the second.
+The second call has \(v'+1\) predicates, counting \(z\), and can
+borrow \(v'-1\le u'\) bits from the first. Each call restores
+what it borrows. The net toggle is \((z\oplus A)B\oplus zB=AB\),
+and \(z\) returns to its original value. Both call sizes are at
+least two, so bounding each cost by \(4h-6\) gives at most
+\(8(k-2)\le8b\) gates in total. The case \(k\le2\) is direct.
+
+\paragraph{Keeping one toggle.}
+After \(m\) ring operations cancel the factors other than \(P_0\)
+in pairs \((1,2),(3,4),\ldots,(m-2,m-1)\). For a pair \(i,j\)
+write \((L_i,H_i,L_j,H_j)=(l,h,f,g)\) and let \(Q\) require all
+controls to be one and all symbols outside the pair to be nonzero.
+The following operations implement \(P_iP_j\).
+\begin{enumerate}
+\item Toggle \(l\) and \(f\) separately by \(Qhg\), each time
+borrowing the other low bit.
+\item Swap \(l,f\) if \(g=1\), then replace \(h\) by \(h\oplus g\).
+Toggle the current \(l\) by \(Qhf\), borrowing \(g\). Undo the
+exclusive-or and the conditional swap in reverse order.
+\end{enumerate}
+To check the construction, use the original low bits as column
+labels. The two high bits are restored and the net changes are
+\begin{center}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Original \((h,g)\)&Toggle of \(l\)&Toggle of \(f\)&Reason\\
+\midrule
+\((0,0)\)&\(0\)&\(0\)&Neither high bit is set.\\
+\((1,0)\)&\(Qf\)&\(0\)&The second symbol is nonzero exactly if \(f=1\).\\
+\((0,1)\)&\(0\)&\(Ql\)&The swap directs the toggle to the other bit.\\
+\((1,1)\)&\(Q\)&\(Q\)&The first part makes both changes.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed the second part has no effect when \(h=g\), as the temporary
+high bit \(h\oplus g\) vanishes then. These four rows agree with
+the conditions for \(P_iP_j\). Since each product \(P_iP_j\)
+is an involution, applying all these pairs leaves just \(P_0\).
+
+\paragraph{From one toggle to increment.}
+For \(1\le j<m\) also toggle \(L_0\) when \(H_0=1\), all
+controls are one and
+\[
+ a_i=1\quad(1\le i<j),\qquad H_j=1,\qquad
+ a_i\ne0\quad(j<i<m).
+\]
+Borrow \(L_j\). The conditions are disjoint. They cancel precisely
+the toggles of \(P_0\) for which some other symbol is 2 or 3,
+using the first such \(j\). The remaining toggle requires \(H_0=1\),
+all controls one and all other symbols equal to 1.
+
+Conjugate the entire sequence so far by complementing
+\(H_1,\ldots,H_{m-1}\) before and after it. Each required symbol
+1 then corresponds to the original symbol 3. Thus \(L_0\) changes
+exactly when every other bit is one. Use \(L_0\) as the most
+significant bit, order the remaining bits arbitrarily, and visit
+them in decreasing significance. Toggle each when all lower bits
+are one, borrowing a higher bit. The lower bits still have their
+original values. This implements increment modulo \(2^b\) on the
+entire data register.
+
+\paragraph{Routing and counting.}
+The pairs use three calls each. Cancelling the remaining unwanted
+cases costs one call per other cell, and the lower carries cost one
+per other bit. This gives at most
+\[
+ 3(m-1)/2+(m-1)+(b-1)\le 9b/4
+\]
+conjunction calls. Besides these there are four ordinary gates per
+pair and \(2(m-1)\) complements, in all \(4(m-1)\le2b\).
+Thus at most \(18b^2+2b\le19b^2\) ordinary gates suffice.
+
+For each gate bring its at most five inputs to the left end of the
+line, one by one, by adjacent swaps. Move each one only as far
+as the first position after the previously placed inputs. This
+takes at most \(5b\) swaps. Apply the gate on the leftmost positions
+in the resulting order, then undo the swaps. The total is at most
+\(10b+1\le11b\) steps per gate.
+Including the \(m\) ring steps gives at most
+\[
+  19b^2\cdot 11b+m\le210b^3\le256n^3\le2^s
+\]
+steps. Fill the remaining addresses with identities.
+
+\paragraph{The input set of a physical row.}
+Consider output position \(j\) on the line, independently of which
+logical bit is visiting that position. The following intervals
+bound the data inputs at every address. For the ring rows use
+indices modulo \(b\).
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Action & Possible input positions for row \(j\)\\
+\midrule
+Adjacent swap & \(j-1,\ldots,j+1\) within the line\\
+Gate at the left end & \(j-4,\ldots,j+4\) within the line\\
+Ring step at a low bit & \(j,\ldots,j+7\) cyclically\\
+Ring step at a high bit & \(j-1,\ldots,j+6\) cyclically\\
+Hold, including controls during a ring step & \(j\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The ring intervals include the current pair, at most four controls
+and the next pair. The union across all instructions fits in the
+twelve cyclic positions \(j-4,\ldots,j+7\), counting a repeated
+position only once.
+
+Finally, at address \(x\) execute the padded instruction \(G_x\) and
+advance the clock modulo \(2^s\). This defines one fixed map on
+\(s+b=n\) bits. Each row uses at most \(s+12\) inputs including
+the clock. A return to clock zero takes a multiple of \(2^s\)
+steps. Each lap increments the data, so the first return to the
+same clock-zero state takes \(2^s2^b=2^n\) steps. This exhausts all
+states. Every row also has the trivial bound \(n\).
+\end{proof}

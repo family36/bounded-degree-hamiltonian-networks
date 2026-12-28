@@ -490,9 +490,9 @@ theorem final_cycle {P : Program s b} (h : Tower P) :
   have a := net_full P h.good
   exact ⟨a.bijective, a.returns, a.first, a.once⟩
 
-/-- Interface to the formal question's orbit predicate. In the project
-take powAct k x := (F ^ k) x. Its zero and successor equations are the
-usual identity and left composition by the permutation F. -/
+/-- Interface to an orbit predicate expressed by powers.
+For powAct k x := (F ^ k) x, the zero and successor equations are
+identity and left composition by the permutation F. -/
 theorem formal_orbit {P : Program s b} (h : Tower P)
     (powAct : Nat → State (s+b) → State (s+b))
     (zero : ∀ x, powAct 0 x = x)

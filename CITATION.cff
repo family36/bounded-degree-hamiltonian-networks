@@ -1,20 +1,23 @@
 cff-version: "1.2.0"
-message: "If you use this research or software, please cite this preprint."
+message: >-
+  Please cite this preprint and its accompanying formal proof if you use this work.
 title: "Hamiltonian Boolean networks of bounded in-degree"
-version: "1.0.0"
+version: "2.0.0"
+date-released: 2026-12-28
 authors:
   - family-names: Yamamoto
     given-names: Keita
 repository-code: "https://github.com/family36/bounded-degree-hamiltonian-networks"
-license: [MIT, CC-BY-4.0]
+license:
+  - MIT
+  - CC-BY-4.0
 keywords:
   - Boolean networks
-  - automata networks
   - Hamiltonian dynamics
   - bounded in-degree
   - Lean
 abstract: >-
-  An absolute bound on the number of essential inputs per output suffices for a
-  synchronous Boolean network whose entire state space is one cycle, in every
-  positive dimension. The repository includes the manuscript and the Lean proof
-  of this all-dimensions existence theorem.
+  For every positive dimension a single synchronous Boolean map
+  cycles through every state and has at most 164 essential inputs
+  per output, counting self-dependence. The preprint includes a proof
+  and a Lean 4 formalization. This preprint has not been peer reviewed.

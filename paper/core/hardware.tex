@@ -1,0 +1,193 @@
+\section{Wires, instruction names and local gates}\label{app:hardware}
+
+Here and in Appendices~\ref{app:word}--\ref{app:absorb} a
+\emph{letter} is a single synchronous data operation at a main clock
+address, before subdivision into eight beats. Positions outside that
+operation are copied. A word is a list, with execution from left to
+right. No letter changes the interpretation of the next one.
+
+\subsection{The layout and its two masks}\label{sec:masks}
+
+In addition to the $M$ pairs and 64 ports in Section~\ref{sec:seed},
+there is a tape. It consists of all absorbed clocks, newest first,
+and the $r$ bits $V$ at the end. The tape initially has length $r$.
+The 67 terminal names, in order, refer to the 64 ports, $x_0,y_0$
+and the tape head (position zero). Any terminal gate requiring an
+absent tape head does nothing. An empty tape has the identity
+permutation.
+
+In increasing order the edges not divisible by three are
+\[
+ \eta(k)=3\lfloor k/2\rfloor+1+(k\bmod 2)
+        =k+\lfloor k/2\rfloor+1,\qquad 0\le k<2M/3 .
+\]
+For $p\ge7$ put
+\begin{equation}\label{eq:assign}
+ \lambda(j)=
+ \begin{cases}
+   \eta(j), &0\le j<64,\\
+   \eta(64+\lfloor(j-64)/16\rfloor),&64\le j<K .
+ \end{cases}
+\end{equation}
+The first 64 edges in this enumeration are reserved for one port
+each. All the extra bits fit when $r\le16(2M/3-64)$. Their indices
+in~\eqref{eq:assign} always refer to the original suffix, even after
+the tape grows. The mask $\mu_i$ at these nonmultiples of three is
+the AND of all assigned bits. At multiples of three it is 1
+unless a tap has been installed. A tapped edge reads the complement
+of its designated clock bit. We will give the tap rule in
+Appendix~\ref{app:absorb}. The \emph{bulk mask} is the same function
+except that it is identically zero at the reserved edges. In
+particular it is independent of every port.
+
+For $2\le p\le6$ we use only a single main clock, with no taps.
+The exceptional letter alone uses the grouped assignment
+\begin{equation}\label{eq:group}
+              \lambda(j)=\lfloor j/16\rfloor,\qquad 0\le j<K.
+\end{equation}
+This requires $K\le16M$. Each group is ANDed and an empty group
+gives 1. The ordinary letters actually used here are terminal gates,
+reflections and $\nop$, which do not consult the mask. The guards
+of Section~\ref{sec:seed} use the same $\lambda$ as the exceptional
+letter. This agreement is essential even for the last partial group.
+
+\subsection{The dictionary}\label{sec:dict}
+
+The fixed alphabet $\Gamma$ has the following names.
+\begin{enumerate}[leftmargin=2em]
+\item $\nop$ and the ring letter $R$ of~\eqref{eq:ring}.
+\item NOT, CNOT, Toffoli (two-control NOT) and SWAP at terminals.
+      Also, for each port $Y_j$, a CNOT adding it to $x_{\eta(j)}$
+      when that cell exists.
+\item Each of the following, either bare or conditional on any one of
+      the 64 ports. These operations leave every port unchanged.
+\begin{itemize}[leftmargin=1.6em]
+\item Reflect the whole ring (moving pairs together) or the whole
+      tape by $i\mapsto e-i$ modulo its length for $e=0,1$.
+\item Reflect the positions of the $p$ ternary digits of the cell
+      index by the same formula modulo $p$, moving whole cells.
+      A separate operation interchanges digits 0 and 1 at the units
+      position of each index, fixing digit 2.
+\item XOR the static bit $\beta(i)$ into $x_i$ at all cells, or,
+      as a separate operation, XOR the bulk mask into $x_i$.
+\item Partition the ring into triples starting at $0,3,\ldots,M-3$.
+      Choose class 1 or 2 and two ordered six-bit patterns. Exchange
+      these patterns on triples of the chosen class, fixing other
+      patterns. A start $i$ has class $c$ when
+      $i=3^d(c+3q)$ with $d\ge1$ and $q\ge0$. Zero belongs to neither
+      class. This fixed test of the start is independent of $\beta$.
+\end{itemize}
+\end{enumerate}
+For a terminal gate to be legal its operands must be pairwise
+distinct. All other names are legal. We call a legal name other
+than $R$ ordinary, including $\nop$. Each ordinary action is an
+involution. In particular the masks used for XOR are functions of
+wires left unchanged by that letter. Coincident terminal operands
+can be kept in an enumeration of raw names but must be discarded
+before compiling controlled actions. A self-CNOT could erase a bit.
+
+There are at most
+\begin{equation}\label{eq:alphabet}
+ 2+64+67+2\cdot67^2+67^3+65(9+2\cdot64^2)=842939
+\end{equation}
+raw names. Distinct names keep distinct tags even if their actions
+agree. For definiteness rank them from zero in the order $\nop,R$,
+reserved-edge CNOTs, NOT, CNOT, SWAP, Toffoli and the last group
+above. Use lexicographic order within terminal gates with controls
+first, target last. In the last group put the control first (bare
+last), then the nine operations in the order listed and then the
+exchanges, ordered by class and the two binary pattern numbers.
+For the triple starting at $3h$ the six bits of a pattern number,
+least significant first, are
+$(x_{3h},y_{3h},x_{3h+1},y_{3h+1},x_{3h+2},y_{3h+2})$.
+Use the 23-bit binary representation of rank as tag $\tau(g)$. The
+loose width 23 is retained in the table layout throughout.
+
+For a single letter, a ring output needs at most two pairs and 16
+mask inputs. A controlled triple output needs six triple bits
+including itself and one control, hence at most seven. Adding one
+more slot for the output's own bit would give a valid estimate of
+eight with duplication. The uniform bounds in
+Appendix~\ref{app:phases} must cover many letters simultaneously.
+The extra edge exchanges used only in the last word in two ranges
+will be specified separately. They require no dictionary tags.
+
+\subsection{A product for conjunctions}\label{sec:frames}
+
+A frame on a local alphabet lists six distinct states
+$(a,b,c,d,e,f)$. Its action is $(a\,b)(c\,d)$, fixing everything
+else. We may change a frame by precomposing its list with a
+permutation of the six labels.
+
+\begin{lemma}[Guarded frame]\label{lem:frame}
+Given $2^h$ Boolean tests outside the block, a frame conditional on
+their conjunction is a chronological list of exactly $4^h$ frames
+with one test each. The list depends only on the specified tests
+and frame. Any missing tests in a shorter list may first be filled
+with true.
+\end{lemma}
+\begin{proof}
+At height zero use the given test. Recursively use the left half
+of the tests with the relabeling $(b\,c\,d)$ and the right half
+with $(a\,c\,e)(b\,d\,f)$. The two actions when enabled are
+\[
+ U=(a\,c)(d\,b),\qquad V=(c\,d)(e\,f).
+\]
+Concatenate right, left, right, left. Direct multiplication gives
+$V;U;V;U=(a\,b)(c\,d)$. Suppressing either action in both occurrences
+leaves the identity. At every subword boundary the tests have their
+original values, by induction. The number of occurrences multiplies
+by four. When reading a leaf ordinal, split its $2h$ bits into pairs
+from the most significant end. At a pair $(u,v)$ the child numbered
+$2u+v$ uses the right half exactly when $v=0$. The associated bit of
+the test index is therefore $1-v$. Apply the indicated relabelings
+in descent order to recover the frame.
+\end{proof}
+
+\subsection{Borrowed wires and the cost of a leaf}\label{sec:borrow}
+
+First consider a target $x$ and $q$ distinct positive controls
+different from $x$. A further wire $z'$ is available in either
+state and must be returned. With zero, one or two controls use
+NOT, CNOT or Toffoli. For $q\ge3$ split the ordered controls after
+the first $1+\lfloor(q-1)/2\rfloor$ and call the two conjunctions
+$f,g$. Let $U$ add $f$ to $z'$ borrowing $x$, and let $V$ add $z'g$
+to $x$ borrowing the first control of the first group. The ordered
+controls in $V$ are $z'$ first, then the second group in its
+original order. This fixes the recursive list of gates. Use
+$U;V;U;V$. The two contributions to $x$ are
+$(z'_{\rm in}\oplus f)g$ and $z'_{\rm in}g$, so they sum to $fg$.
+Each subcall has a borrowed bit outside its operands. Its restoration
+follows by induction, and the two $U$ calls restore $z'$. Both
+subcalls have at most $2^{d-1}+1$ controls if $q\le 2^d+1$ and
+$d>0$. Thus $4^d$ elementary gates suffice. To include negative
+controls, first invert them in list order and apply the same list
+of inversions again at the end.
+
+\begin{lemma}[Local gate count]\label{lem:leaf}
+On a block of three or four bits a frame conditional on an arbitrary
+test of two distinct wires outside the block uses at most 2496
+elementary gates with one further borrowed bit. It returns every
+wire outside the block.
+\end{lemma}
+\begin{proof}
+Append the two test bits to the block. For $(a\,b)$, then $(c\,d)$,
+loop over $00,01,10,11$ in order. For each accepted assignment
+exchange the two endpoints with this assignment appended. These at
+most eight transpositions give the desired action. To exchange two
+vertices of the enlarged Boolean cube, change differing coordinates
+in increasing order, then retrace the edges except the last one.
+The result is the last edge transposition conjugated by the earlier
+moves. It exchanges just the two endpoints. There are at most twelve
+edge transpositions on this path and return.
+
+An edge transposition flips a target conditional on the at most
+five other coordinates having prescribed values. Take the controls
+in increasing coordinate order. The preceding construction uses
+at most $4^2=16$ gates and at most ten sign inversions. Thus
+$8\cdot12\cdot(16+10)=2496$ gates suffice. At the end the two test
+bits and the borrowed bit are restored, even when intermediate
+operations changed them. The local list before naming the wires
+depends only on block size, frame and truth table. This last fact
+will allow the decoder to use the very same list.
+\end{proof}

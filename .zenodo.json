@@ -5,7 +5,7 @@
       "name": "Yamamoto, Keita"
     }
   ],
-  "description": "This preprint proves that an absolute bound on the number of essential inputs per output suffices for a synchronous Boolean network whose entire state space forms one cycle, in every positive dimension. The archive includes the manuscript and a Lean proof of the all-dimensions existence theorem. The work was carried out with AI assistance and has not been peer reviewed. The manuscript, documentation and records are licensed under CC BY 4.0. Lean and Python code are licensed under MIT.",
+  "description": "In every positive dimension, there is a synchronous Boolean network with a single cycle through all states and at most 164 essential inputs per output. For n at least 4 times 3^186 plus 3, the bound is 145. This preprint includes the manuscript, a Lean 4 proof and reproducible integer checks. The work was carried out with AI assistance and has not been peer reviewed. The manuscript, documentation and records are licensed under CC BY 4.0. Lean and Python code are licensed under MIT.",
   "keywords": [
     "Boolean networks",
     "automata networks",
@@ -17,5 +17,5 @@
   "publication_type": "preprint",
   "license": "cc-by-4.0",
   "access_right": "open",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }

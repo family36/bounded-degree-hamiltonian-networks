@@ -1,0 +1,222 @@
+\section{Five actions with a common set of inputs}\label{app:phases}
+
+We prove the input bounds used in Section~\ref{sec:compile}.
+Each local gate requests at most three ports. Moving them to fixed
+positions lets one set of inputs cover all requests. For cell
+operations that fix the tape we can also move some outputs onto
+tape positions. All moves depend only on the layout and letter.
+
+\subsection{The input condition in Lemma~\ref{lem:beats}}\label{sec:five}
+
+Let $P$ be the final word and $f_i=G^\beta_{P(i)}$ its action at
+address $i$ of a $w$-bit clock on $b'$ data bits, for a fixed coloring.
+Here $b'$ includes every absorbed clock. Assume that the map
+$(i,x)\mapsto(i+1,f_i x)$ is Hamiltonian, with
+addresses taken modulo $2^w$. Suppose that
+\begin{equation}\label{eq:fiveactions}
+  f_i=G_{4,i}\circ G_{3,i}\circ G_{2,i}\circ G_{1,i}\circ G_{0,i}.
+\end{equation}
+These five factors, read from right to left, are the actions
+$A_i,B_i,C_i,D_i,E_i$ of Figure~\ref{fig:beats}.
+For each physical data position $j$, fix a set $L_j$ of at most $d$
+data positions containing $j$. Require that, for \emph{every} $i$
+and $0\le q<5$, agreement on $L_j$ implies equality of the $j$th
+outputs of $G_{q,i}$.
+
+In particular, no address or phase may enter into the choice of
+$L_j$. To see how the five tests enter a single truth table,
+the network in Lemma~\ref{lem:beats} is
+\begin{equation}\label{eq:eight}
+ F(q,i,x)=\left(q+1,\ i+[q=7],\
+       \begin{cases}G_{q,i}x & q<5,\\ x & q\ge5\end{cases}\right),
+\end{equation}
+with the counters taken modulo $8$ and $2^w$, respectively.
+For the last three phases $j\in L_j$ suffices. For all other phases
+the very same list suffices once the counters are read. The bound
+$3+w+d$ thus concerns inputs to a single update. The equation
+$F^8(0,i,x)=(0,i+1,f_i x)$ holds
+on the entire phase-zero section. Lemma~\ref{lem:clock} gives a
+bijection from this section to each phase by the corresponding
+prefix. We need no equality between cyclically reordered products.
+
+\subsection{A factorization for the base alphabet}\label{sec:packing}
+
+For a letter $g$, let $U_g,V_g$ be permutations of \emph{positions},
+sending an old value to its new position. Write
+$\widehat U_g x=x\circ U_g^{-1}$ for the corresponding permutation
+of values, and similarly for $V_g$. Write $J_g=V_g\circ U_g$ and
+denote the action of the original letter by $G^\beta_g$. Use the five actions
+in chronological order
+\begin{equation}\label{eq:move-conjugate}
+  \widehat U_g,\quad \widehat V_g,\quad
+  \widehat J_g\circ G^\beta_g\circ\widehat J_g^{-1},\quad
+  \widehat V_g^{-1},\quad \widehat U_g^{-1}.
+\end{equation}
+The product is $G^\beta_g$. The middle action is a \emph{single} synchronous
+map. To implement its row $j$, take the old row $J_g^{-1}j$ and
+replace each of its sources $v$ by $J_g v$. The guard, cell class,
+reserved destination and fixed color still refer to the old
+instruction. This rule specifies a truth table and introduces no
+intermediate state.
+
+\paragraph{Two moves of ports.}
+Place $Y_0,\ldots,Y_{63}$ in an $8$ by $8$ square in row-major order.
+A terminal gate requests the ports among its operands, including its
+target, in operand order. A letter adding $Y_h$ at its reserved edge
+requests $Y_h$. A guarded parallel operation requests its guard.
+For an unguarded parallel operation a dummy request for $Y_0$ does
+nothing. The ring and the identity have no requests.
+
+For request number $c$ starting at zero, skip any repeat. Otherwise
+interchange the requested value, at its \emph{current} position in
+its row, with the value in column $c$ of that row. No earlier assigned
+value moves, since it occupies a different column. The resulting
+within-row permutation is the port part of $U_g$. Next interchange
+each assigned position with row zero of its column. These column
+operations on distinct columns form $V_g$, which fixes nonports.
+Consequently every requested port is in $Y_0,Y_1,Y_2$ for the middle
+action, and a single requested guard is in $Y_0$. For either move
+or its inverse the input to a port lies in its row or column, a cross
+of $8+8-1=15$ positions.
+
+\paragraph{A fixed exchange between cells and tape.}
+Call a cell \emph{active} here if its standard mask block contains
+at least two actual suffix bits. Thus the cell has index $\eta(h)$
+for $h\ge64$ and $16(h-64)+1<r$. Exchange its low and high bits
+with the first and second bits of that block, respectively. The
+blocks are disjoint. These simultaneous transpositions define one
+involution $\sigma$, independent of the letter. It fixes the old
+clock prefix, the ports, cell zero and all reserved cells.
+The tape offsets of its two partners are $k+16(h-64)$ and
+$k+16(h-64)+1$ when the prefix length is $k$.
+
+On nonports set $U_g=\sigma$ for exactly the following four kinds
+of operations, allowing either choice of guard.
+\begin{itemize}[nosep]
+\item A reflection of ring indices or a reflection of digit positions.
+\item The interchange of low ternary digits $0,1$ or an exchange
+of patterns in triples.
+\end{itemize}
+Each of these operations fixes every tape bit in the original
+coordinates. For every other letter set $U_g$ to the identity on
+nonports. In particular the ring update, the bulk operation and
+tape reflections use the original cell and tape positions.
+
+\subsection{The four lists of length at most 21}\label{sec:lists}
+
+The following notation specifies sets of \emph{physical} positions
+on the given layout. Missing inputs can be replaced by the row itself
+or a dummy $Y_0$ as indicated.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item $P(j)$ consists of $Y_0,Y_1,Y_2$, both bits of cell zero and
+the tape head (use $j$ when the tape is empty).
+\item For cell $i$, let $\mathcal C_i$ be its two bits, and $\mathcal M_i$ the sixteen
+mask slots, repeating the single source of a reserved edge or tap,
+with unused slots filled by $Y_0$. Write $\rho_i$ for the first slot.
+An inactive cell has $\mathcal M_i\subseteq\{\rho_i,Y_0\}$.
+\item For a cell bit $j$, let $R_j$ be its five possible routing
+sources from the two index reflections, two digit reflections and
+the low-digit interchange. Let $Z_j$ be the six bits of the aligned
+triple containing the bit. For a tape position $j$ let $W_j$ be its
+two reflection sources. Put
+\[
+  H_j=\sigma(R_j)\cup\sigma(Z_j)\quad\text{for a cell bit }j,
+  \qquad H_j=\varnothing\quad\text{for a tape bit }j .
+\]
+The exchange is applied to \emph{each source}, including one lying
+in another cell.
+\end{itemize}
+
+\begin{proposition}\label{prop:lists}
+For the base alphabet the lists below work simultaneously for all
+five actions in \eqref{eq:move-conjugate}, at all addresses and for
+any fixed coloring. Each entry in the middle column denotes a union.
+\end{proposition}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Output $j$ & Sets to include in $L_j$ & Size at most\\
+\midrule
+Port & $P(j)$, cross through $j$ & $6+15$\\
+Active cell $i$ & $\{Y_0\}$, $\mathcal C_i$, $\mathcal C_{i+1}$, $\mathcal M_i$ & $1+4+16$\\
+Inactive cell $i$ & $\{j,\rho_i\}$, $\mathcal C_{i+1}$, $P(j)$, $H_j$ & $2+2+6+5+6$\\
+Tape & $\{j,\sigma j\}$, $P(j)$, $W_j$, $H_{\sigma j}$ & $2+6+2+5+6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+Each list contains $j$. The port cross covers both port moves
+and their inverses. An inactive cell stays in place. An active
+cell has its exchange partner in $\mathcal M_i$ and the tape
+list includes the partner explicitly.
+
+The table bounds the additional sources beyond $j$ in the middle
+action. A dash indicates a copy. Put $P=P(j)$, $Y=\{Y_0\}$,
+$B=\mathcal C_i\cup\mathcal C_{i+1}$ and $D=\mathcal M_i$.
+Commas denote union. Parallel operations read any guard at $Y_0$.
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Original letter & Port & Active cell & Inactive cell & Tape\\
+\midrule
+Terminal gate & $P$ & -- & $P$ & $P$\\
+Reserved-edge CNOT & -- & -- & $Y$ & --\\
+Ring & -- & $B,D$ & $B,D$ & --\\
+Nonreserved bulk XOR & -- & $Y,D$ & $Y,D$ & --\\
+Static XOR & -- & $Y$ & $Y$ & --\\
+Tape reflection & -- & -- & -- & $Y,W_j$\\
+Cell routing or triple exchange & -- & -- & $Y,H_j$ & $Y,H_{\sigma j}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Terminal operands lie in $P$. The preparatory moves for these
+gates leave cell zero and the tape head in place, even when
+$\sigma$ pairs the head for other letters. The reserved-edge CNOT
+uses the moved port $Y_0$, whereas the ring reads the original
+port through $\rho_i$. The bulk mask vanishes on reserved edges.
+At an inactive cell $D\subseteq\{\rho_i,Y_0\}$ and both bits of
+$\mathcal C_i$ lie in $\sigma(Z_j)$, since $\sigma$ fixes that pair.
+
+Only the last line uses $\sigma$. An active cell position there
+computes an old tape output, hence copies. For a fixed cell
+position $j$, an old source $v$ is read at $\sigma v$, even when
+$v$ is in a different, active cell. This puts it in $H_j$.
+At a paired tape position $j$ the old output is the cell bit
+$\sigma j$, giving $H_{\sigma j}$. Unpaired tape positions copy.
+This covers Section~\ref{sec:dict}, including $\nop$ by $j\in L_j$.
+\end{proof}
+
+For instance, let $p\ge7$, $r\ge18$ and the prefix length be $k$.
+In the triple starting at $96=3(2+3\cdot10)$, cells $97=\eta(64)$
+and $98=\eta(65)$ are active. A class-2 exchange can read the old $x_{97}$ at tape
+position $k$, both for an output left at cell 96 and for the
+output of $x_{98}$ now at tape position $k+16$.
+
+\subsection{Two changes of alphabet}\label{sec:mixed}
+
+First treat every new letter as the identity when forming the
+base lists. At its address use
+$\mathrm{id},\mathrm{id},f,\mathrm{id},\mathrm{id}$
+for the new action $f$. The four outer actions must be set
+individually. For example, flips of bit one in slots one and five
+cancel if all other slots are idle. Inserting a swap of bits one
+and two between them would send $00$ to $11$.
+
+Tree swaps add at most three neighbors of each nonport $j$ in
+its column (Section~\ref{sec:treeword}) or in the clock prefix
+(Section~\ref{sec:readers}), namely its parent $\lfloor j/2\rfloor$
+and children $2j,2j+1$ when present. A conditional frame updates
+only $Y_0,Y_1,Y_2$. Each of these ports adds at most the other
+two and the fixed root at tape position zero. Swaps with $Y_0$
+among ports are base letters. Thus either extension gives
+$d=21+3=24$.
+
+For $2\le p\le6$ the new letter is the grouped ring.
+Build the base lists and $\sigma$ using only edges $\eta(h)<M$.
+Reserve $h<64$ for ports and use successive blocks of at most
+sixteen extra bits thereafter. Bits may remain unassigned since
+the ordinary letters of Section~\ref{sec:lowword} never read
+this mask. Only the grouped mask in~\eqref{eq:group} must cover
+every auxiliary bit. The grouped ring fixes ports and tape.
+Each cell row adds at most four bits from $\mathcal C_i,\mathcal C_{i+1}$
+and sixteen auxiliary bits, giving $d=21+20=41$.

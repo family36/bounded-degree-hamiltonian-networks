@@ -1,0 +1,378 @@
+\section{From the ring to three physical words}\label{app:word}
+
+We give the lists for Lemma~\ref{lem:seeds}. A \emph{job} below is
+a guarded shear, a \emph{pulse} uses a single positive prefix test,
+and a \emph{leaf} is one frame with a single predicate as in
+Lemma~\ref{lem:frame}, or the final NOT. Each is eventually
+replaced by a word of physical letters.
+
+\subsection{Corrections on the ring}\label{sec:jobs}
+
+Fix one of the assignments~\eqref{eq:assign} and~\eqref{eq:group}.
+Use the notation of~\eqref{eq:ring}. For distinct cell indices $t,s$
+and a bit $\epsilon$, let $g_{t,s}^{\epsilon}$ perform just
+\[
+ v_t\gets v_t-(-1)^\epsilon d_t v_s .
+\]
+The flags and all other values stay fixed. The inverse toggles
+$\epsilon$. For a predicate $F$, write $[F]g$ for $g$ on $F$
+and the identity elsewhere. Define prefix tests and first-cut tests by
+\[
+   Q_j=\bigwedge_{0\le i<j}e_i\quad(0\le j\le M),\qquad
+   F_c=Q_c\wedge\neg Q_{c+1}.
+\]
+Thus $Q_0=1$, $Q_M=\Open$. The following lists are chronological,
+with indices in the last line taken modulo $M$.
+\begin{equation}\label{eq:jobs}
+\begin{array}{lll}
+ \text{back}&g^0_{i,i+1}&i=N-1,\ldots,0,\\
+ \text{fan}&g^{\,i\bmod 2}_{N,i}&i=0,\ldots,N-1,\\
+ \text{rewind}(c)&g^0_{c-j,c-j+1}&j=1,\ldots,N .
+\end{array}
+\end{equation}
+Use $\Pre=[Q_M]\text{back}$ and
+\[
+ \Post=[Q_M]\text{fan}\ ;\
+ [F_0]\text{rewind}(0)\ ;\ \cdots\ ;\ [F_N]\text{rewind}(N),
+\]
+applying a list guard to each job. The first list in~\eqref{eq:jobs}
+inverts the increasing additions $\mathcal{B}$. On the open pattern the fan
+subtracts $\sum_{i<N}(-1)^i u_i$ from the last value as required
+by~\eqref{eq:last}. On a cut pattern only the least cut contributes a
+rewind. Row $c$ is unchanged when $e_c=0$, even when the sole reason
+is a dead source. At each successive target $c-j$ the original
+value of its right neighbor is now available. Subtracting its
+contribution recovers that target. This gives the full inverse on
+the cut pattern, hence the post-correction used in~\eqref{eq:seed}.
+This argument also covers several cuts in a row.
+
+For $0\le l\le h'\le M$, put
+\begin{equation}\label{eq:pulses}
+     [Q_l]g\ ;\ [Q_{h'}]g^{-1}=[Q_l\wedge\neg Q_{h'}]g .
+\end{equation}
+The tests are unchanged after the first pulse because a shear
+preserves the flags and masks. This proves the identity even when
+both pulses execute. A first-cut job uses $(l,h')=(c,c+1)$.
+An open-ring job uses just $[Q_M]g$, with space for an idle second
+pulse when required.
+
+\paragraph{Two sweeps in the range $7\le p\le19$.}
+After the guarded fan, replace all $M$ rewind rows by the following
+two fixed sweeps. In the table, each row prescribes a pair of pulses
+from~\eqref{eq:pulses} at each listed index.
+\[
+\begin{array}{c|c|c|c}
+\text{order of }i & g & l &h'\\\hline
+N-1,\ldots,0 &g^0_{i,i+1}&i+1&M\\
+N-1,\ldots,0 &g^0_{i+1,(i+2)\bmod M}&0&i+1
+\end{array}
+\]
+If all edges are open, both pulses of every pair act and cancel.
+If $c$ is the least cut, $Q_j$ holds precisely when $j\le c$.
+Thus the first sweep retains targets $c-1,\ldots,0$ and the
+second retains $N,\ldots,c+1$. Their concatenation is exactly the
+ordered list $\text{rewind}(c)$, including when $c=0$ or $c=N$.
+The argument filters the list only in the proof. Both pulses of all
+$2N$ jobs are charged for every input.
+
+\subsection{The local action and all its tests}\label{sec:localjobs}
+
+For $[Q_j]g^\epsilon_{t,s}$ take the block
+$(x_t,y_t,x_s,y_s)$. Use $K+M$ external slots in this order.
+\begin{enumerate}[leftmargin=2em]
+\item In slot $a<K$ test $z_a$ when $\lambda(a)<j$ or
+      $\lambda(a)=t$, and use true otherwise.
+\item In slot $K+i$ test $x_i\vee y_i$ when $i\notin\{t,s\}$,
+      $j>0$ and $i\le j$. Otherwise use true.
+\end{enumerate}
+For $j>0$ the endpoints of edges of index less than $j$ are exactly
+the cells with index at most $j$, restricted to the ring. This
+includes the wrap at $j=M$. The first group checks the weight at
+the target even if it lies outside that prefix. The unmasked local
+action subtracts $(-1)^\epsilon v_s$ from a live target, fixing a
+dead target. If either local cell is dead that action is the identity,
+so omission of their two external liveness tests does no harm.
+Otherwise the external conjunction is exactly $Q_j\wedge\mu_t$.
+
+Here is the ordered list of six guarded frames for a pulse. For
+$\delta=0,1$ let $a,b,e$ be respectively the targets $10,01,11$
+with source $(\delta,1)$ and $c,d,f$ the same targets with source
+$00$. Take the frame with these labels, first relabeled by
+$(a\,b\,e)$ and then in its original order. The resulting pair
+\[
+          (b\,e)(c\,d)\ ;\ (a\,b)(c\,d)
+\]
+cycles $(a\,b\,e)$. Use this pair for
+$\delta=0,\epsilon,1$ in order. For subtraction the source $01$
+causes two positive turns and $11$ causes one, with multiplicities
+interchanged for addition. The other sources have no net effect.
+Every frame uses the external list above. The inputs to its test
+remain unchanged at frame boundaries.
+
+For $\Carry$ in~\eqref{eq:seed}, take the following ordered frames
+and tests. Strings are in the order of the indicated pins.
+\begin{itemize}[leftmargin=1.6em]
+\item Patch $i=0,\ldots,N-1$ acts on $(x_i,y_i,x_N,y_N)$ with
+      frame $(1001,1011,0101,0111,0000,0010)$.
+      Use $K$ auxiliary tests $z_a$, then $N$ pair slots with
+      $x_j\wedge y_j$ for $j<i$, true for $j=i$ and
+      $x_j\vee y_j$ for $j>i$. This implements~\eqref{eq:patch}.
+\item For $v=b-3,b-4,\ldots,0$, take the consecutive window
+      $(\xi_v,\xi_{v+1},\xi_{v+2})$ in \emph{low, middle, upper}
+      order. The frame is $(100,110,101,111,000,010)$.
+      Its action toggles the middle bit by the low bit for each
+      value of the upper bit. The external tests are
+      $\xi_0,\ldots,\xi_{v-1}$.
+\item Append a single NOT on $\xi_0$.
+\end{itemize}
+The orders of the local block, the frame and the two predicate pins
+determine the elementary gate list through Lemma~\ref{lem:leaf}.
+A cyclic permutation of the three window pins with the corresponding
+change of frame would preserve the net action but could change an
+early exchange in that list.
+
+\subsection{Routing a named gate}\label{sec:route}
+
+Use order~\eqref{eq:order} to translate positions into physical
+sites. Intervals $[0,64)$ and $[64,K)$ name ports and tape positions.
+The next two intervals of length $N$ name $x_0,\ldots,x_{N-1}$
+and $y_0,\ldots,y_{N-1}$. The last two positions are $y_N,x_N$.
+This is a bijection. Let a fetch exchange a specified port with
+a specified site. For a port site the word is a direct swap or
+the empty word if the two sites agree.
+In each fetch we name the terminal exchange
+$\mathsf{SWAP}(Y_u,v)$, placing the receiving port first and
+the terminal $v$ second, on the outward and return visits alike.
+The reversed name would have the same action but a different tag.
+
+Suppose the target of the gate is $d$ and, when present, the
+ordered controls are $a,b'$. Fetch $d$ to $Y_0$. With
+$\sigma_0=(Y_0\,d)$ as a permutation of sites, fetch
+$\sigma_0(a)$ to $Y_1$. Put $\sigma_1=(Y_1\,\sigma_0(a))$ and
+fetch $\sigma_1(\sigma_0(b'))$ to $Y_2$. Omit missing fetches,
+and take a self-exchange to be the identity. Distinctness of the
+operands makes each fetch avoid already placed operands. For
+example if $a=Y_0\ne d$, the second fetch must use $d$. Execute
+the corresponding gate on the ports, targeting $Y_0$, and repeat
+the fetches in reverse order. Conjugation by this permutation
+executes the required gate at the original sites. This also handles
+a port serving as the borrowed bit in a leaf.
+
+Two ways of implementing a nonport fetch suffice.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Rotations.} On a ring or tape apply reflection 1, then
+      reflection 0. This puts the old position $i+1$ at $i$. Advance
+      by $j$ such pairs, exchange the port with the appropriate
+      terminal at zero, then undo the advance. The cost is $4j+1$.
+      Both planes move together on the ring. The plane not exchanged
+      is returned intact. A tape of length zero has no site to fetch.
+\item \emph{Three trees.} Use one column of length $M$ for each
+      plane, and a third of length $r$ for the tape. Permit one
+      additional letter for each edge $(j,\lfloor j/2\rfloor)$,
+      $j>0$, acting by exchange within its column. On the path from
+      $j$ to zero apply the swaps in that order. This puts the
+      original $j$ at the root. Exchange the port with the root
+      terminal and reverse the path. Only the desired pair is
+      exchanged, as the path fixes the port. In a column of length
+      at most $2^{34}$, 34 halvings suffice. The root has only
+      child 1 when present, and no edge is needed in an empty
+      column. Each position has at most a parent and two children.
+      Missing neighbors can be filled by itself. Thus one list of
+      at most three additional positions per wire works for all the
+      edge letters, regardless of gate or address. The root exchange
+      uses the original alphabet.
+\end{enumerate}
+
+\subsection{The word with three trees}\label{sec:treeword}
+
+Take $7\le p\le19$, $r<10M$, and assume $M,r\le2^{34}$ and
+$10M<16(2M/3-64)$. Use~\eqref{eq:assign}. In each frame fill the
+test list with true to the least covering power of two, taking one
+slot for an empty list. For a block with missing test pins, pick
+each such pin and then a borrowed bit by taking the first unused
+position from $0,\ldots,6$ in significance order, excluding the
+block, real pins and previous choices. At most six positions are
+excluded. Equivalent choices with the same disjointness also work
+here, as we will never read this list with a later word.
+
+The carry has $N$ patch frames, $b-2$ lower frames and a final
+NOT. Each frame uses at most $4b^2$ leaves by
+Lemma~\ref{lem:frame}. A bound on the number of carry leaves,
+including the NOT, is therefore
+\[
+ C=4(N+b-1)b^2=4(3M+r+62)(2M+r+64)^2 .
+\]
+There are $3N$ jobs after the ring (fan and two sweeps) and $N$
+in the final preparation. Each uses at most two pulses of six
+frames with at most $4(K+M)^2$ leaves per frame, hence at most
+\[
+                2\cdot6\cdot4(K+M)^2\cdot2496
+                       =119808(K+M)^2
+\]
+elementary gates. The three-tree router costs at most
+$6(2\cdot34+1)+1=415$ letters per elementary gate, including
+all return moves and the central gate. We thus have
+\begin{equation}\label{eq:treecost}
+ \begin{aligned}
+ \text{logical length}&\le C+3,\\
+ \text{physical length}&\le
+ 1+415\bigl(4N\cdot119808(K+M)^2+2496 C\bigr).
+ \end{aligned}
+\end{equation}
+The logical entries are $R$, the post-correction, the individual
+carry leaves and the preparation. Only the physical list is clocked.
+
+\begin{lemma}[Expansion on fixed sites]\label{lem:expansion}
+Let $\Phi$ send the bits in~\eqref{eq:order} to their physical sites
+as in Section~\ref{sec:route}. After any prefix of logical entries
+and the corresponding prefix of complete expansions, the two
+states are still related by $\Phi$ if they were so initially.
+\end{lemma}
+\begin{proof}
+For one entry with logical action $f$ and physical product
+$\widetilde f$, we need $\widetilde f(\Phi x)=\Phi(fx)$ for every $x$.
+For $R$ this holds bit by bit because both sides use the same
+edge assignment. For a carry leaf, each fetch sequence and its
+return conjugate the gate on the ports to the gate on its named
+sites. Lemma~\ref{lem:leaf} restores the borrowed bit and pins.
+For the two corrections the same gate argument gives each
+guarded frame, hence each pulse by Section~\ref{sec:localjobs}
+and the ordered jobs by Section~\ref{sec:jobs}. These cases
+exhaust the entries. Starting with the empty prefix, substitute the
+current logical state for $x$ at each boundary. This also makes the
+last preparation read the updated bits. Padding by identities
+preserves the conclusion. The same argument applies to both
+rotation layouts below with their respective masks and fetches.
+\end{proof}
+
+\subsection{Fixed lengths for rotation routing}\label{sec:aligned}
+
+For the two remaining layouts put $h=\lceil\log_2 b\rceil$,
+and give every frame exactly $2^h$ tests, padded by true.
+Write
+\begin{equation}\label{eq:units}
+ I=2^{2p+6},\qquad V=2^{2p+21},\qquad U=2^{2h+2p+25}.
+\end{equation}
+Here $V$ without a subscript is a length. Each elementary gate has
+eight intervals of $I$ letters each, in order
+\[
+       \text{fetch }0,\quad 1,\quad 2,\quad
+       \text{center},\quad 2,\quad 1,\quad 0,\quad \text{idle}.
+\]
+The last three fetches are the corresponding return operations.
+Use rotation routing from Section~\ref{sec:route}, padding each
+interval on the right by $\nop$. The bound
+$4(M+r)+1\le I$ follows from $r<10M$ and $M\le4^p$.
+A missing operation occupies the full interval of identities. Give
+a leaf $2^{12}$ such gate slots, using the ordered gates of
+Lemma~\ref{lem:leaf} or one NOT for the final leaf. Fill all
+unused slots by $\nop$. Its length is $2^{12}\cdot8I=V$.
+A job has two pulse slots, with eight frame slots per pulse.
+Use the first six for an active pulse, and fill the rest by
+identities. Each frame has $4^h$ leaves, hence the job length is
+$16\cdot4^h V=U$. A true test \emph{within} a frame executes the
+indicated leaf permutation. It cannot be replaced by idle padding.
+
+The fan uses $N$ jobs. The cut part consists of $M$ rows in order
+$c=0,\ldots,N$. Each has $N$ jobs, in the rewind order of
+\eqref{eq:jobs}, then $4^p-N$ idle jobs. The last nonidle job has
+destination $c+1\bmod M$. Padding a row with idle jobs before
+expansion therefore inserts exactly $(4^p-N)U$ copies of $\nop$
+after this job. The final preparation uses $N$ jobs.
+
+\paragraph{Shear pins.}
+Use the predicate index $j$ read by Lemma~\ref{lem:frame}.
+In an auxiliary slot $j<K$ take $z_j$ as first pin even if
+its test is true. Use $z_1$ as second pin if $j=0$ and $z_0$
+otherwise. Borrow $z_2$ unless $j=2$, when we borrow $z_1$.
+For a required cell test take the two bits of that cell. For
+an unused cell slot or padding take $z_0,z_1$. In both cases
+borrow $z_2$. These choices are distinct and avoid the local
+block by the tests in Section~\ref{sec:localjobs}.
+
+\subsection{Grouped edges for the small rings}\label{sec:lowword}
+
+For $2\le p\le6$ assume $K\le16M$ and $r<10M$. Use
+\eqref{eq:group} and the rotation list just specified. In carry
+leaves choose missing pins and the borrowed bit successively by
+the first-free rule on $0,\ldots,6$ from Section~\ref{sec:treeword}.
+Concatenate the single ring letter, the fan, all cut rows, the
+carry leaves and the preparation. Use no alignment between these
+parts beyond that already specified. There are
+$C_0=(N+b-2)4^h+1$ carry leaves. Hence the logical length is
+$C_0+3$ and the physical length is
+$1+2NU+M4^pU+C_0V$. The physical ring alone uses the grouped mask.
+Each shear checks the grouped assignment with individual tests
+on the auxiliary bits, so the product argument of
+Lemma~\ref{lem:expansion} still applies with the rotation fetches.
+
+For bounds $p\le P_*$ and $h\le h_*$ put
+\[
+ M_*=3^{P_*},\quad U_*=2^{2h_*+2P_*+25},\quad
+ C_*=(M_*+12M_*+64)4^{h_*}+1 .
+\]
+Using $b<12M+64$ gives the upper bounds
+\begin{equation}\label{eq:lowcost}
+ \begin{aligned}
+ \text{logical length}&\le C_*+3,\\
+ \text{physical length}&\le
+ 1+2M_*U_*+M_*4^{P_*}U_*+C_*2^{2P_*+21}.
+ \end{aligned}
+\end{equation}
+The pairs $(P_*,h_*)=(4,11),(7,15)$ suffice for $p\le4$ and
+$5\le p\le6$, respectively, by Section~\ref{sec:small-fit}.
+The latter pair uses the existing estimate \texttt{fits7}
+in \texttt{BridgeSeedRange}. Its parameter $7$ is an upper
+allowance. The grouped construction here ends at $p=6$.
+
+\subsection{Six ordinary parts with an address decoder}\label{sec:six}
+
+Suppose $p\ge20$, $r<10M$, $S\ge32p$. Use~\eqref{eq:assign} and
+the same rotation lengths~\eqref{eq:units}. For the carry leaves
+make the following specific choices.
+\begin{enumerate}[leftmargin=2em]
+\item For a patch use the pool of significance positions $(0,1,2)$.
+      For a lower window starting at $v$ use $(6,7,8)$ if $v<4$
+      and $(0,1,2)$ otherwise.
+\item With a unary test of position $j$ use that as first pin.
+      Use the first two pool entries other than $j$ as second pin
+      and borrowed bit in that order. For a true test without a
+      designated input use the pool itself in order. For a patch
+      testing a distinct pair use its low and high bits and borrow
+      position zero.
+\end{enumerate}
+The pool avoids the block. A lower window starting at most at 3
+ends at most at 5. A window starting at least at 4 misses the low
+pool. The patch block has only cell pins. These facts justify
+all choices, including true tests and the borrowed bit. For example,
+at the lowest window and an empty test the selected positions are
+$6,7,8$. A first-free search would select $3,4,5$ there. The
+reader below uses the former list. Even an implementation giving
+the right permutation at a leaf boundary could fetch a different
+wire in the middle.
+
+Set $D_0=2^{12p}$. Starting from address zero give the next seven
+parts exactly $D_0$ letters each. Fill unused space in each part
+on the right by $\nop$.
+\begin{equation}\label{eq:packed}
+\begin{array}{cll}
+ \text{part}&\text{ordered contents}&\text{length before filling}\\\hline
+ 0&R&1\\
+ 1&\text{open fan}&NU\\
+ 2&\text{cut rows}&M4^pU\\
+ 3&\text{patches in increasing order}&N4^hV\\
+ 4&\text{lower windows in decreasing order}&(b-2)4^hV\\
+ 5&\text{final NOT leaf}&V\\
+ 6&\text{open back sweep}&NU
+\end{array}
+\end{equation}
+Fill the rest through address $2^S-1$ with $\nop$. The part and
+whole-word capacities are proved in Appendix~\ref{app:capacity}.
+The action follows directly by concatenation of the verified
+subwords in this table and the identity of padding. In particular
+it is independent of $\beta$, is the conjugate in~\eqref{eq:seed}
+under the site bijection, and has precisely one $R$, at address
+zero. The six ordinary parts use legal gates throughout. We will
+decode the list \emph{with} the internal padding just specified.
+There is no need for an equality of lists to a four-part layout
+or for a lower bound on $p$ beyond the one stated here.

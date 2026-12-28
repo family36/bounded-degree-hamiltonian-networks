@@ -1,0 +1,454 @@
+\begin{abstract}
+How few inputs per output suffice for a Boolean network to visit
+every state in a single cycle? We give a
+bound of 164 in every positive dimension \(n\), and 145 for
+\(n\ge 4\cdot 3^{186}+3\). The first version answered the binary
+bounded-degree question of Aracena et al.\ with an unspecified
+absolute constant. To obtain explicit bounds we divide each
+instruction into eight phases and control the union of the inputs
+used by each output. A shorter clock can take over from a longer
+one because a whole lap of the new program performs one step of
+the old network, including its clock. All bits belong to the cycle,
+whatever their initial values. Lean~4 proofs accompany both bounds.
+\end{abstract}
+
+\section{How many inputs does one output need?}\label{sec:intro}
+
+Binary increment modulo \(2^n\) visits every \(n\)-bit string, but
+the new value of its highest bit depends on all \(n\) inputs.
+We may visit the strings in any order. Can we choose the order so
+that every output uses only a bounded number of inputs?
+
+Let \(X_n=\{0,1\}^n\). A Boolean network \(F\colon X_n\to X_n\)
+updates all bits simultaneously from the same current state.
+We call one output function \(F_i\) a \emph{row}. The network is
+\emph{Hamiltonian} if \(F\) is one cycle of length \(2^n\). Write
+\[
+ I_i(F)=\{j:\exists x\in X_n,\ F_i(x)\ne F_i(x\oplus e_j)\},
+ \qquad d(F)=\max_i|I_i(F)|,
+\]
+where \(x\oplus e_j\) flips just bit \(j\). This maximum in-degree
+counts self-dependence. A set of inputs determines output \(F_i\) exactly
+when it contains \(I_i(F)\). Indeed, every essential bit has a
+witness, and one may change all other bits one at a time.
+
+\begin{theorem}\label{thm:main}
+For every integer \(n\ge1\) there exists a Hamiltonian Boolean network
+\(F_n\colon X_n\to X_n\) with \(d(F_n)\le164\). For
+\(n\ge4\cdot3^{186}+3\) we can take \(d(F_n)\le145\).
+\end{theorem}
+
+The wiring can depend on \(n\). Once chosen, the \emph{same} map acts
+at every step. Its \(n\) bits include every clock, control, workspace
+and spare bit. Start with any settings of all these bits, even midway
+through an instruction. The next \(2^n\) states run through \(X_n\)
+exactly once. There is no external clock or initialization.
+
+We keep every old clock in the network. Only a short outer clock
+needs to be visible in full to the data outputs.
+Section~\ref{sec:guide} shows why the change of roles preserves one cycle.
+See the \hyperref[pages:guide]{reading guide on page~\pageref*{pages:guide}}
+for the proof routes and Table~\ref{tab:dimensions}
+(page~\pageref{tab:dimensions}) for the seven dimension ranges.
+
+\newpage
+\subsection{The question and the previous bounds}\label{sec:prior}
+
+Let \(d_{\min}(n,2)\) be the minimum of \(d(F)\) over Hamiltonian
+networks on \(n\) bits. Aracena et al.~\cite[arXiv version,
+\S\S 5.3, 5.4, 7]{abggprt2026} ask whether a constant suffices.
+They state the Aracena--Zapata conjecture
+\(d_{\min}(n,2)\ge\alpha n\) for some \(\alpha>0\) and all \(n\),
+and its weaker form \(d_{\min}(n,2)\to\infty\).
+We use their arXiv theorem numbers.
+The first version of this paper~\cite[Theorem~1.1]{yamamoto2026v1}
+disproved both forms. Here we obtain explicit bounds using eight
+phases, shorter programs and a choice of clocks for each range.
+Appendix~\ref{app:log} retains the independent one-clock proof
+of \(d_{\min}(n,2)\le3\lceil\log_2 n\rceil+20\).
+
+\paragraph{Why including the last state matters.}
+Already two inputs suffice for one fixed point and a cycle through
+the other \(2^n-1\) states when \(n\ge2\)
+\cite[Theorem~2]{abggprt2026}. Joining the two cycles changes the
+sign. A \(2^n\)-cycle is odd, whereas every bijective network with
+\(d(F)\le3\) is even for \(n\ge4\)
+\cite[Theorem~1.1 and Corollary~1.2]{yamamoto2026parity}.
+Thus the least constant valid in \emph{all} dimensions satisfies
+\[
+             4\ \le\ \sup_{n\ge1}d_{\min}(n,2)\ \le\ 164 .
+\]
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Where is four optimal?}
+The lower bound is attained at \(n=4,5\)
+\cite[Corollary~1.2]{yamamoto2026parity} and in every even
+dimension from 6 to 18~\cite[Theorem~1.2]{yamamoto2026odd}.
+\item \emph{What do the finite examples give?}
+The latter theorem gives a full cycle with at most \(4+(n\bmod 2)\)
+inputs per output throughout \(4\le n\le18\).
+\item \emph{What if we require only odd sign?}
+Four inputs suffice for every even \(n\ge4\), and five for every
+odd \(n\ge5\)~\cite[Theorem~1.1]{yamamoto2026odd}.
+An odd permutation may have many cycles.
+\end{itemize}
+
+\paragraph{A restriction on building blocks.}
+Any reversible gate acting on \(k<n\) wires occurs in \(2^{n-k}\)
+identical copies on \(X_n\). It is even, as is every product of such
+gates~\cite[Lemma~11]{spmh2003}. Brodsky and Hoory~\cite[\S 2]{bh2005}
+give the following formulation of a result of Coppersmith and
+Grossman~\cite{cg1975}. For \(n>3\), toggles controlled by arbitrary
+Boolean functions of two other bits generate the alternating group
+on \(X_n\). Our construction uses an exceptional simultaneous
+operation that can act across the entire register. The idea of
+following an odd permutation by an even correction to get one cycle
+also occurs in~\cite[extended version, p.~23]{cdks2018}.
+
+\paragraph{The flip we need.}
+Pair some data bits into cells on a ring. The first bit of the
+last cell is the highest bit of our counter. Its partner is the
+second bit. All work bits and all extra bits are unpaired.
+After a first correction, the ring flips the highest bit exactly
+when its partner and all unpaired bits are one and every earlier
+cell is \(10,01\) or \(11\). Increment requires \(11\) in each.
+For one cell at a time we undo the flips for \(10\) and \(01\)
+as a pair of transpositions, an even correction
+(Section~\ref{sec:seed}).
+
+\paragraph{Scope.}
+Out-degree, the degree of the inverse and the number of bits changed
+per step are unrestricted. The lower bounds for Gray codes and for
+graphs made acyclic by deleting one vertex~\cite[Theorems~5 and~6]{abggprt2026}
+use extra hypotheses. Other models allow transients~\cite{za2027}
+or impose one-dimensional geometry and boundary conditions~\cite{shiraishi2025}.
+The probe count for an entire successor~\cite{raskin2017} is a
+different measure from the inputs to an individual output.
+Here we claim neither optimality nor an efficient uniform algorithm
+for producing the wiring. We consider only the binary alphabet.
+
+\newpage
+\section{How the construction works}\label{sec:guide}
+
+\subsection{Adding a clock to a cycle}
+
+Write down a list of permutations of the states of a data register.
+Call this a
+\emph{program}, and call one pass through the list from its first
+entry a \emph{lap}. Suppose the lap acts as a single cycle on the
+data. Give the network its own binary clock. At each step execute
+the entry at the current clock address and advance that address,
+wrapping around at the end. Each return to address zero advances
+the data by one lap. At any other address we see the same data orbit
+after a fixed prefix of the list, which is itself a permutation.
+Consequently, the enlarged network visits every clock--data pair.
+
+\paragraph{One clock bit and one data bit.}
+Leave the data bit alone at address 0 and flip it at address 1.
+A lap flips the bit. Writing the clock first, the entire orbit is
+\[
+ (0,0)\longrightarrow(1,0)\longrightarrow(0,1)
+       \longrightarrow(1,1)\longrightarrow(0,0).
+\]
+This illustrates just the clock argument. It is a version of the
+product construction in \cite[Lemma~7]{cdks2018}. A direct
+implementation exposes the clock bits to every data row. A program
+of growing length would therefore give a growing input bound.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ font=\small,
+ block/.style={draw=inkblue,rounded corners=2pt,align=center,
+               inner sep=5pt,text width=6.25cm,minimum height=1.36cm},
+ flow/.style={-{Stealth[length=5pt]},draw=inkblue,thick}]
+\node[block] (seed) at (0,0)
+  {\textbf{First lap} (\S\ref{sec:seed})\\
+   Correct a simultaneous ring update\\to obtain a cycle on the data.};
+\node[block] (clock) at (7.55,0)
+  {\textbf{Clock extension} (\S\ref{sec:clock})\\
+   A cyclic lap gives one cycle on\\the clock and data together.};
+\node[block,fill=sea!6] (abs) at (0,-2.08)
+  {\textbf{Absorption} (\S\ref{sec:compile})\\
+   A new lap reproduces one old step.\\Repeat with shorter clocks as needed.};
+\node[block,fill=sea!6] (phase) at (7.55,-2.08)
+  {\textbf{Eight phases} (\S\ref{sec:compile})\\
+   Split each instruction and bound\\the inputs shared across all phases.};
+\node[block,text width=10.2cm,minimum height=1.1cm] (end) at (3.775,-4.08)
+  {\textbf{All dimensions} (\S\ref{sec:dimensions})\\
+   Fit every bit, include the small cases and take the largest bound.};
+\draw[flow] (seed)--(abs);
+\draw[flow] (seed)--(clock);
+\draw[flow] (clock.south west)--(abs.north east);
+\draw[flow] (clock)--(phase);
+\draw[flow] (abs)--(phase);
+\draw[flow] (abs.south)--(abs.south |- end.north);
+\draw[flow] (phase.south)--(phase.south |- end.north);
+\end{tikzpicture}
+\caption{Each arrow points from an ingredient to a step that uses it.
+Clock extension also applies to the eight phases. With one main
+clock the absorption step drops out.}
+\label{fig:proof-guide}
+\end{figure}
+
+\noindent
+The construction has two separate tasks. We must produce a program
+whose successive laps visit all data, including every possible
+workspace value.
+We must also find one small set of inputs for each output across
+\emph{all} instructions. Even an output that copies just one bit
+at a time might select a
+different bit at every address. For example, arrange 64 work bits
+in an \(8\)-by-\(8\) square. To bring a chosen bit to the top left,
+move along its horizontal row,
+then up a column. With those moves in separate phases, each position
+sees at most its own row and column, just \(8+8-1=15\) positions.
+For these 64 positions the actual construction allows six more
+inputs for the gate between the moves and their reversal, giving
+at most 21. Other positions require different counts.
+
+\paragraph{Why add another clock?}
+In the one-clock argument of Appendix~\ref{app:log} the data part of
+each row reads at most twelve positions. All the growth in the bound
+comes from the clock. To reduce it we let a shorter clock run a new
+list whose job is to perform just \emph{one} step of the old network.
+We pay for this by putting more steps between successive returns,
+but those steps visit genuine additional states.
+
+\newpage
+\subsection{Making the old clock part of the data}
+
+Let \(P_j\) be the program at level \(j\), padded with identities to
+fill all \(2^{w_j}\) addresses of its \(w_j\)-bit clock. It acts on
+\(b_j\) data bits. Write \(E_\beta(P_j)\) for the effect of a lap on
+the data and \(T_\beta(P_j)\) for one step of the clocked network.
+The subscript records a fixed choice of wiring, explained below.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,
+ panel/.style={draw=inkblue,thick},guideline/.style={dashed,draw=inkblue}]
+\node[anchor=east] at (0,0.46) {\textbf{Before}};
+\node[anchor=east] at (0,-1.57) {\textbf{After}};
+\draw[panel,fill=inkblue!12] (3.2,0) rectangle (6.8,0.92)
+ node[midway]{Old clock \(i\)};
+\draw[panel] (6.8,0) rectangle (12.65,0.92)
+ node[midway]{Old data \(y\) (\(b_j\) bits)};
+\draw[guideline] (3.2,0)--(3.2,-1.11);
+\draw[guideline] (12.65,0)--(12.65,-1.11);
+\node[align=center,text=inkblue] at (7.925,-0.55)
+ {\textbf{One new lap on \((i,y)\) = one old step on \((i,y)\)}};
+\draw[panel,fill=sea!6] (0.2,-2.03) rectangle (3.2,-1.11)
+ node[midway]{New clock};
+\draw[panel,fill=inkblue!12] (3.2,-2.03) rectangle (6.8,-1.11)
+ node[midway]{\(i\) (\(w_j\) bits)};
+\draw[panel] (6.8,-2.03) rectangle (12.65,-1.11)
+ node[midway]{\(y\) (including work bits)};
+\draw[decorate,decoration={brace,mirror,amplitude=5pt}]
+ (3.2,-2.14)--(12.65,-2.14) node[midway,below=6pt]
+ {New data (\(b_{j+1}=w_j+b_j\) bits)};
+\node at (1.7,-2.55) {\(w_{j+1}\) bits};
+\end{tikzpicture}
+\caption{Absorbing a clock changes its role. Its bits remain in the
+state. Only the new clock directly addresses the new program.}
+\label{fig:clock-layout}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{The two middle rows must agree on the whole common state
+space. We identify bit strings by concatenation.}
+\label{tab:time}
+\medskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+Map & State space & Time represented \\
+\midrule
+\(E_\beta(P_j)\) & \(X_{b_j}\) & One old lap (\(2^{w_j}\) old steps) \\
+\(T_\beta(P_j)\) & \(X_{w_j}\times X_{b_j}\) & One old step \\
+\(E_\beta(P_{j+1})\) & \(X_{b_{j+1}}=X_{w_j}\times X_{b_j}\) &
+ One new lap (\(2^{w_{j+1}}\) new steps) \\
+\(T_\beta(P_{j+1})\) & \(X_{w_{j+1}}\times X_{b_{j+1}}\) & One new step \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+If the old network forms one cycle, the equality in
+Table~\ref{tab:time} gives a cyclic lap to which the clock argument
+applies again.
+
+\paragraph{Example with a nonzero old address.}
+Use a two-bit clock \(i\) and one data bit \(y\). The old program
+flips \(y\) at address 3 only. Its clock advances modulo 4. Take a
+one-bit new clock \(t\). At \(t=0\), toggle \(y\) if \(i=3\).
+At \(t=1\), increment \(i\) modulo 4. Always flip \(t\).
+Read these eight new laps down the left column, then down the
+right. The tuples are \((t,i,y)\).
+\[
+\begin{array}{@{}c@{\qquad}c@{}}
+ (0,0,0)\to(1,0,0)\to(0,1,0) & (0,0,1)\to(1,0,1)\to(0,1,1)\\
+ (0,1,0)\to(1,1,0)\to(0,2,0) & (0,1,1)\to(1,1,1)\to(0,2,1)\\
+ (0,2,0)\to(1,2,0)\to(0,3,0) & (0,2,1)\to(1,2,1)\to(0,3,1)\\
+ (0,3,0)\to(1,3,1)\to(0,0,1) & (0,3,1)\to(1,3,0)\to(0,0,0)
+\end{array}
+\]
+In the last two rows on the left, omit \(t\) at the endpoints to see
+the old transitions \((2,0)\mapsto(3,0)\) and \((3,0)\mapsto(0,1)\).
+For either value of \(y\) and every \(i\), one new lap acts as
+\((i,y)\mapsto(i+1\bmod4,y\oplus\mathbf1_{\{i=3\}})\).
+This example illustrates the timing alone. Here the new \(y\)
+output depends on all four bits, up from three. For a long clock
+we need to spread the address test over many instructions.
+We bound the unpadded length \(L\) and prove that a width
+\(w_{j+1}<w_j\) with \(2^{w_{j+1}}\ge L\) exists. Before repeating
+we also check space for the wiring and the instruction lookup
+(Section~\ref{sec:dimensions}).
+
+\newpage
+\subsection{Where the input bound comes from}\label{sec:costguide}
+
+\paragraph{Making the first cycle.}
+We want one lap to act like increment, up to a change of coordinates.
+The hard part is the flip of the highest bit on page~\pageref{sec:prior}.
+In each cell \(10,01,11\) stand for \(0,1,-1\) modulo three.
+The pattern \(00\) disables the cell. Each cell can add the value
+of its right neighbor, all at once. The first ring is fully
+open precisely when all cells are enabled and all unpaired bits
+are one. Solve backwards for the old values, leaving the last one
+unknown. With all edges open, this unknown contributes twice to
+the last output. Cancelling the other terms leaves a doubling,
+hence a sign change modulo three, exchanging \(01\) and \(11\).
+Section~\ref{sec:seed} illustrates both open and cut rings on three cells.
+
+\paragraph{Keeping the right step.}
+In every program that we shorten, the ring update occurs only at
+address zero. Yet a new lap \emph{always} begins with a modified ring
+update. How can this work at other old addresses?
+\begin{itemize}[leftmargin=1.5em]
+\item At zero the modification has no effect. Keep the old ring update.
+\item At a nonzero address each set bit cuts the ring at regular
+intervals. Use the cuts for the lowest set bit. Those cells have
+kept their values, so we can undo the update by working back
+from them in parallel. Then execute the ordinary instruction for
+that address, which can be an identity.
+\end{itemize}
+In both cases advance the old clock last. This gives the middle
+two rows of Table~\ref{tab:time}, even with arbitrary work bits.
+
+\paragraph{Finding the instruction.}
+To select an ordinary action we run yes-or-no tests of the old
+address. For the first program we compute the answers directly.
+For later programs that need shortening we look up the name.
+Each cell has a fixed bit of wiring, separate from its two state
+bits. At each site used for lookup this bit records whether an
+address holds a given name, including padding. We assign disjoint
+sites to different programs and choose all names before fixing
+any constants. A lookup restores the cells
+and flips a work bit exactly for a yes answer, whatever its
+initial value (Section~\ref{sec:compile}).
+
+\paragraph{Counting inputs.}
+At the end, two moves, a simultaneous action and two return moves
+give five phases. Two hold phases and one clock advance complete the
+eight in Figure~\ref{fig:beats}. Each output may read the phase, the
+outer clock and a single set of data inputs that works at every
+address and phase. The largest allowance in Table~\ref{tab:dimensions} is
+\[
+ \underbrace{3}_{\text{phase}}+
+ \underbrace{137}_{\text{outer clock}}+
+ \underbrace{24}_{\text{common data inputs}}=164 .
+\]
+Here a binary tree brings an old clock bit to its root, where
+it can control a change to three work bits. Then we undo the moves.
+The program fits \(2^{137}\) addresses, and the tree operations add
+at most three inputs per output to the basic allowance of 21.
+
+Write \(A(p)=4\cdot3^p+3\). This case covers \(A(20)\le n<A(186)\).
+With \(3^p\) cells, each site has \(p\) ternary digits.
+At \(p=186\) we can fit a 162-bit address, 23 digits for the
+instruction name and one marker. A further absorption lets us finish with \(2^{121}\)
+addresses and the basic instructions, giving \(3+121+21=145\).
+Section~\ref{sec:dimensions} explains how to keep that bound for
+every larger dimension. All clocks count towards \(n\), including
+the 162 absorbed bits when we use that program.
+
+\clearpage
+\pdfbookmark[1]{Contents and reading guide}{readingguide}
+\section*{Contents and reading guide}\label{pages:guide}
+\noindent
+\textbf{For the idea,} read Sections~\ref{sec:intro} and~\ref{sec:guide}.
+Use Figure~\ref{fig:proof-guide} for an overview, then follow
+one old step in Figure~\ref{fig:clock-layout} and the example on
+page~\pageref{fig:clock-layout}.
+
+\medskip\noindent
+\textbf{For the derivation,} follow Sections~\ref{sec:clock}--\ref{sec:dimensions}.
+The proof after Table~\ref{tab:dimensions} combines the results.
+The table also lets you start with a dimension and trace its bound back.
+
+\medskip\noindent
+\textbf{For the details,} pair Section~\ref{sec:seed} with
+Appendices~\ref{app:hardware} and~\ref{app:word},
+Section~\ref{sec:compile} with \ref{app:decode}--\ref{app:phases},
+and Section~\ref{sec:dimensions} with \ref{app:capacity}.
+Appendix~\ref{app:log} gives an independent, shorter argument for a different bound.
+
+\medskip\noindent
+\textbf{For the Lean proof,} start with the quantifiers in
+Section~\ref{sec:verification}. Use Appendix~\ref{app:lean}
+to find the corresponding declarations, starting in
+\texttt{D164Final.lean}.
+
+\newcommand{\guideentry}[3]{%
+ \hyperref[#1]{\textbf{#2}} & \hyperref[#1]{#3} & \pageref{#1}\\}
+\newcommand{\guidesec}[2]{\guideentry{#1}{\ref*{#1}}{#2}}
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+Section & What to look for & Page\\
+\midrule
+\guidesec{sec:intro}{The question, the bounds and what was known}
+\guidesec{sec:guide}{Two clock examples and the source of the three summands}
+\guidesec{sec:clock}{Why one lap suffices, including at nonzero addresses}
+\guidesec{sec:seed}{How a corrected ring update gives the first cycle}
+\guidesec{sec:compile}{How to absorb a clock and bound the inputs to each output}
+\guidesec{sec:dimensions}{Which clocks fit each dimension and how the theorem follows}
+\guidesec{sec:verification}{What Lean checks and how to reproduce the checks}
+\guideentry{pages:references}{Refs.}{Sources and versions cited in the text}
+\midrule
+\guidesec{app:hardware}{Wires, masks, instruction names and borrowed bits}
+\guidesec{app:word}{Three physical implementations of the first cycle}
+\guidesec{app:decode}{How to recognize each instruction of the first word}
+\guidesec{app:absorb}{Ring repair, controlled operations and table lookup}
+\guidesec{app:phases}{One input set per output across all addresses and phases}
+\guidesec{app:capacity}{Length estimates, switching points and the infinite range}
+\midrule
+\guidesec{app:lean}{File and declaration index for the formal proof}
+\guidesec{app:log}{A one-clock proof of the logarithmic bound}
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Tracing the largest bound.}
+The three phase bits come from Lemma~\ref{lem:beats}
+(page~\pageref{lem:beats}). For the 137 clock bits, follow the
+reader count in \S\ref{sec:accounts} through the cost in
+Proposition~\ref{prop:step} to the estimate in \S\ref{sec:first-fit}
+(page~\pageref{sec:first-fit}). For the 24 data inputs, start with the
+four lists in \S\ref{sec:lists} and add the tree neighbors or
+register inputs in \S\ref{sec:mixed}.
+
+\paragraph{Tracing the switch to 145.}
+Table~\ref{tab:switch} (page~\pageref{tab:switch}) separates the
+total clock width from the width seen by each data output. See
+\S\ref{sec:table} for the lookup, \S\ref{sec:table-fit} for why it
+fits at \(p=186\), and \S\ref{sec:tail-fit} for why the same bound
+persists after the next switch at \(p=510\).
+
+\paragraph{Clock notation.}
+$T_\beta(P)$ is one step under coloring $\beta$.
+The first reader uses $T=\lceil\log_2 S\rceil$.
+In Section~\ref{sec:dimensions} $S$ is the initial width,
+$w$ the last and $u$ the sum of all main widths.
+\clearpage

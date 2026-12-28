@@ -1,0 +1,274 @@
+\section{Guide to the formal proof}\label{app:lean}
+
+Start at \texttt{formal/lean/D164Final.lean}. The following tables
+give a file in \texttt{formal/lean} (without the suffix \texttt{.lean})
+and local names to find \emph{in that file}. File names and namespaces
+sometimes differ. Look in \texttt{D299Bridge} for the declaration
+\texttt{ReturnFocus.D299.addition}. The declaration
+\texttt{ReturnFocus.T12Reader.cond\_support} is in \texttt{T12Port}.
+The first edition~\cite{yamamoto2026v1} has a different final module.
+In \texttt{D164Final}, \texttt{strict} compares $164$ with an
+intermediate estimate of $182$, and \texttt{explicit\_bound}
+packages this comparison with \texttt{realizable}.
+
+\newenvironment{proofindex}[1][.232\linewidth]{%
+ \renewcommand{\arraystretch}{1.16}%
+ \begin{longtable}{@{}J{#1}J{.31\linewidth}J{\dimexpr.633\linewidth-#1\relax}@{}}
+ \toprule
+ File & Declarations in that file & Role in the proof\\
+ \midrule
+ \endfirsthead
+ \toprule
+ File & Declarations in that file & Role in the proof\\
+ \midrule
+ \endhead
+ \bottomrule
+ \endfoot
+}{\end{longtable}}
+\newcommand{\proofentry}[3]{\texttt{#1} & #2 & #3\\[3pt]}
+
+\subsection{The target and the seven ranges}
+\begin{proofindex}
+\proofentry{Target}{\texttt{Realizable}, \texttt{Hamiltonian}, \texttt{inDeg}, \texttt{DependsOn}, \texttt{essential}}
+  {One map, its orbit and all essential inputs. Each essential input belongs to every support list for its row.}
+\proofentry{Dispatch}{\texttt{toggle}}
+  {Flip just the indicated input coordinate.}
+\proofentry{ClockCycle}{\texttt{run}}
+  {Time zero and iteration of the same map.}
+\proofentry{AllDimensions}{\texttt{exact\_cycle}}
+  {The earlier exact return statement for an unspecified bound. For $164$ see Section~\ref{sec:verification}.}
+\proofentry{D164Final}{\texttt{realizable}, \texttt{expanded}, \texttt{maximum}}
+  {Theorem~\ref{thm:main}, its quantifiers and the maximum in Table~\ref{tab:dimensions}.}
+\proofentry{D299Bridge}{\texttt{addition}, \texttt{from\_degree}, \texttt{relax}}
+  {Direct increment. Convert a support bound and weaken a numerical conclusion.}
+\proofentry{D9Low}{\texttt{interval}, \texttt{bands}, \texttt{small}}
+  {Below $A(7)$. The width-$75$ applications of the interval lemma give $119$ before weakening.}
+\proofentry{T12Bands}{\texttt{standard\_fill}, \texttt{short\_fill}, \texttt{bounded}}
+  {Reserve clocks, supply the extra bits and restore the three phase bits.}
+\proofentry{D164Final}{\texttt{standard\_inner}, \texttt{standard}}
+  {$7\le p<20$. Both lengths and the three columns use the same suffix.}
+\proofentry{D164Final}{\texttt{short\_inner}, \texttt{short}}
+  {$20\le p<186$. One list gives the tests, outputs and length bound.}
+\proofentry{D210Bands}{\texttt{bounded}, \texttt{tail}}
+  {Pass a physical cycle to the base-alphabet phase construction.}
+\proofentry{D164Final}{\texttt{middle}, \texttt{upper}}
+  {$186\le p<510$ and $p\ge510$. Both use final width $121$.}
+\end{proofindex}
+\clearpage
+
+\subsection{The ring, the gates and the words}
+\begin{proofindex}
+\proofentry{ClockCycle}{\texttt{eval}, \texttt{net}, \texttt{Implements}, \texttt{net\_full}, \texttt{compile\_good}}
+  {One lap, one step and the all-state relation in \eqref{eq:absorb}. See Lemma~\ref{lem:clock}.}
+\proofentry{Ring}{\texttt{fixed\_wiring\_bijective}, \texttt{isolate}, \texttt{N\_is\_low\_bit\_flip}}
+  {Invertibility with arbitrary fixed wiring. The correction isolates a bit flip.}
+\proofentry{Carry}{\texttt{telescope}, \texttt{ring\_increment}, \texttt{rotated}, \texttt{compile\_complete}}
+  {Correct the carry, rotate the product and obtain a finite list of leaves.}
+\proofentry{Borrow}{\texttt{build}, \texttt{compile\_eq}, \texttt{signed\_eq}}
+  {In Section~\ref{sec:borrow}, the second call puts the extra control first.}
+\proofentry{Leaf}{\texttt{path}, \texttt{pairList}, \texttt{byPair}, \texttt{gated}, \texttt{gated\_size}}
+  {Lemma~\ref{lem:leaf}. Visit $00,01,10,11$ for each pair of endpoints. At most $8\cdot12$ edges.}
+\proofentry{LeafHW}{\texttt{gates\_size}, \texttt{lower\_ok}, \texttt{leaf\_compiler}}
+  {At most $26$ gates per edge and $2496$ in all. Return the borrowed bit.}
+\proofentry{PinnedLeaf}{\texttt{installed\_at}, \texttt{installed\_run}}
+  {Give the gates physical names in the same order.}
+\proofentry{BeforeAfter}{\texttt{after\_ok}}
+  {One rewind row per possible first cut.}
+\proofentry{U11Cut}{\texttt{cut\_order}, \texttt{after\_ok}}
+  {Two sweeps for three columns.}
+\proofentry{BridgeSeedMask}{\texttt{compatible}, \texttt{pulse\_degree}}
+  {Groups of sixteen for the small rings.}
+\proofentry{BridgeSeedWord}{\texttt{cycle}}
+  {The grouped-mask seed product.}
+\proofentry{BridgeSeedRange}{\texttt{fit}, \texttt{fits4}, \texttt{fits7}}
+  {Logical and physical bounds in \eqref{eq:lowcost}.}
+\proofentry{T12Access}{\texttt{access\_eq}}
+  {Fetch a site by a path and its reverse.}
+\proofentry{T12Gate}{\texttt{routeGate\_eq}, \texttt{routeGate\_size}, \texttt{lower\_size}}
+  {Adjust control positions after exchanges. Charge the return paths in $415$.}
+\proofentry{T12Standard}{\texttt{after}, \texttt{expanded\_length}, \texttt{macros}, \texttt{cycle}}
+  {One expansion supplies the action and the length in \eqref{eq:treecost}.}
+\proofentry{T12Capacity}{\texttt{capacity}}
+  {The width-$126$ check for these lists.}
+\proofentry{AlignedRoute}{\texttt{access\_at}, \texttt{slot\_at}, \texttt{word\_at}}
+  {Read all slots, even empty ones.}
+\proofentry{D300WordPins}{\texttt{patchPins}, \texttt{lowerPins}, \texttt{raw}, \texttt{raw\_ok}}
+  {Choose the wires for $p\ge20$ and run the named list.}
+\proofentry{D300WordSections}{\texttt{parts}, \texttt{packed}}
+  {Blocks, order and padding in \eqref{eq:packed}.}
+\proofentry{D300WordProduct}{\texttt{onlyRing}, \texttt{product}}
+  {Ring only at zero. Cyclic product.}
+\proofentry{D300WordJobs}{\texttt{cut\_at}}
+  {Read the cut rows and their padding.}
+\proofentry{D300WordLeaves}{\texttt{lower\_at}}
+  {Lower carries in physical order.}
+\proofentry{D300Word}{\texttt{all\_addresses}, \texttt{initial}}
+  {The addressed name agrees with the executed name at every address.}
+\end{proofindex}
+\clearpage
+
+\subsection{Direct queries and the two length estimates}
+\begin{proofindex}
+\proofentry{U11Core}{\texttt{Cert}, \texttt{Reads}, \texttt{compile\_expr\_tight}}
+  {Both polarities and the cost of an ordinary query.}
+\proofentry{U11Walk}{\texttt{Cost.scan}, \texttt{Reads.scan}}
+  {Disjoint states in Lemma~\ref{lem:scans}.}
+\proofentry{U11Compare}{\texttt{Reads.sum4\_lt}, \texttt{Reads.signed4}}
+  {Signed tests in Lemma~\ref{lem:short}.}
+\proofentry{U11Fields}{\texttt{Reads.route}}
+  {The permutation of a leaf frame.}
+\proofentry{U11PinLower}{\texttt{lowerTable}, \texttt{lower}}
+  {Pins of the lower window.}
+\proofentry{U11PinPatch}{\texttt{patchTable}, \texttt{patch}}
+  {Pair and auxiliary pins of a patch.}
+\proofentry{U11FetchVisit}{\texttt{Arg.source}}
+  {Source, terminal and distance.}
+\proofentry{U11FetchPlan}{\texttt{after\_swap}, \texttt{Source.next}, \texttt{mux\_read}}
+  {A later operand follows the previous swaps. Combine the timed visits.}
+\proofentry{D300FetchLookup}{\texttt{count}, \texttt{lookup\_mem}}
+  {The list of possible names has size at most $208$.}
+\proofentry{U11CertRoute}{\texttt{LocalCover.route}}
+  {Include the candidate's domain.}
+\proofentry{U11Sector}{\texttt{atQuotient}}
+  {Check the full quotient, including the high bits.}
+\proofentry{U11Join}{\texttt{pieces}}
+  {One list for all six ordinary parts.}
+\proofentry{W9StageCore}{\texttt{filtered\_cover}, \texttt{filtered\_length}}
+  {Legality and length after filtering.}
+\proofentry{T12Tree}{\texttt{run\_other}}
+  {The swap path on nonports is independent of port values.}
+\proofentry{T12Port}{\texttt{cond\_support}}
+  {The other two register ports and the fixed root suffice.}
+\proofentry{T12Reader}{\texttt{restore\_write}, \texttt{compile\_signed}}
+  {Restore the path after writing. Include both outside swaps.}
+\proofentry{T12StageCore}{\texttt{full}}
+  {The mixed final product.}
+\proofentry{T12Stage}{\texttt{compiles}, \texttt{cycle}}
+  {The tree reader for $20\le p<186$.}
+\proofentry{T12Capacity}{\texttt{short\_capacity}}
+  {The width-$137$ calculation.}
+\proofentry{U11StageCore}{\texttt{cycle}}
+  {Use ordinary letters for the stage to be stored.}
+\proofentry{U11Capacity}{\texttt{short\_capacity}}
+  {Fit below $2^{158}$ with width $162$ reserved.}
+\proofentry{D300Partition}{\texttt{partition}}
+  {The coarser depth bound used at $p\ge510$.}
+\proofentry{D300Final}{\texttt{reader}, \texttt{cover}, \texttt{seed}}
+  {The first stage for $p\ge510$.}
+\end{proofindex}
+\clearpage
+
+\subsection{Two detailed checks of the length bound}
+
+To check the query cost in \eqref{eq:stage}, follow the routing
+offset in Section~\ref{sec:readroute}. Even for a small distance the
+offset may be too large for a short comparison. The first seven
+rows show how to restrict its domain. For the cost of controlling
+the old letter, start at \texttt{control} in the last row and
+look up the corresponding case in Lemma~\ref{lem:ctrl}.
+\begin{proofindex}[.264\linewidth]
+\proofentry{U11Within}{\texttt{Within}, \texttt{Within.andRight}, \texttt{Within.close}}
+  {A second test need only be correct where the first has succeeded. Include this domain in the final test.}
+\proofentry{U11LocationAffine}{\texttt{Affine}, \texttt{Affine.ofSmall}}
+  {Both raw summands are below $2^{f(p)-2}$ on the given domain.}
+\proofentry{U11PartitionPositions}{\texttt{moving\_affine}, \texttt{patch\_affine}, \texttt{lower\_affine}}
+  {Bounds for shears, patches and lower carries. Wrap bits for shears.}
+\proofentry{U11ShearTests}{\texttt{edge\_first}, \texttt{edge\_second}, \texttt{edge\_test}}
+  {The two formulas for the assignment of an auxiliary bit to an edge.}
+\proofentry{U11Short}{\texttt{Raw.lt\_pow}, \texttt{le4}, \texttt{eq4}}
+  {Test the high bits. Compare at most four short fields.}
+\proofentry{U11LocationVisit}{\texttt{shifted}, \texttt{short\_visit}}
+  {Double or quadruple both summands. Test the offset against the distance.}
+\proofentry{U11LocationVisit}{\texttt{visit\_piece}, \texttt{visit\_split}}
+  {One distance case costs level $8+g(t)$, both together $9+g(t)$.}
+\proofentry{Light}{\texttt{small\_word}, \texttt{physical\_eq}, \texttt{physical\_size}}
+  {Expose the old head and put it back. At most $4S+12$ instructions.}
+\proofentry{PortGate}{\texttt{word\_length}, \texttt{word\_eq}}
+  {Six instructions at a reserved edge.}
+\proofentry{FixedHeavy}{\texttt{bare\_mirror}, \texttt{bare\_digits}, \texttt{bare\_swap}, \texttt{bare\_rom}, \texttt{bare\_exchange}}
+  {The ring and digit permutations, the static XOR and the triple exchanges on unchanged cell coordinates.}
+\proofentry{Phase}{\texttt{bulk\_bound}, \texttt{bulk\_run}}
+  {Compensate for the new taps within $2^{17}S^3$ instructions.}
+\proofentry{Suffix}{\texttt{revFront\_length}, \texttt{reverseTail\_length}, \texttt{rollTail\_length}, \texttt{compile\_length}}
+  {A front reversal inside the suffix construction costs at most $S^2+7S$. See Lemma~\ref{lem:ctrl}.}
+\proofentry{SuffixMachine}{\texttt{word\_size}, \texttt{controlled\_eq}}
+  {Reflect just the old tape, at cost at most $S^2+43S+7$.}
+\proofentry{MoveHeavy}{\texttt{bare\_bulk}, \texttt{bare\_tape}}
+  {Connect these two simulations to the old interpreter.}
+\proofentry{D300Controls}{\texttt{heavy\_control}, \texttt{control}}
+  {Add the control, including when there is already a port guard. The allowance is $2^{19}S^3$.}
+\end{proofindex}
+\clearpage
+
+\subsection{Ring cancellation, dispatch and tables}
+\begin{proofindex}
+\proofentry{Alphabet}{\texttt{rank}, \texttt{dictionary}, \texttt{dictionary\_tag}}
+  {An injective tag for each raw name in \eqref{eq:alphabet}.}
+\proofentry{Wiring}{\texttt{address\_inj}, \texttt{common\_color}}
+  {Separate the table sites and choose a simultaneous coloring.}
+\proofentry{Bridge}{\texttt{HasWord}, \texttt{add\_region}, \texttt{Compiled}, \texttt{extension}}
+  {The storage requirement \eqref{eq:storage} and the inductive invariant.}
+\proofentry{PhysicalRing}{\texttt{mask\_grow}, \texttt{phase\_zero}}
+  {Shift old taps and reproduce the exceptional action at zero.}
+\proofentry{MaskGate}{\texttt{high\_literal}, \texttt{seed\_comm}, \texttt{route}, \texttt{literal\_double}}
+  {The $680\Lambda$ flip, its restriction to four patterns and the $1430\Lambda$ bound in Lemma~\ref{step:select}.}
+\proofentry{MaskGate}{\texttt{cost}, \texttt{all\_double}, \texttt{minus\_bound}, \texttt{full\_bound}}
+  {Conjunction, subtraction and physical expansion of the mask operations.}
+\proofentry{Sweep}{\texttt{repairs\_ok}}
+  {Cancellation from all cuts in the chosen class.}
+\proofentry{Phase}{\texttt{fixup}, \texttt{select\_ring}}
+  {The ordinary repair and the selected old ring.}
+\proofentry{D300Controls}{\texttt{Test}, \texttt{choose\_gate}}
+  {Use the same port in the test and in the controlled action of \eqref{eq:branchword}.}
+\proofentry{PrefixMachine}{\texttt{inc\_eq}}
+  {Advance the prefix after dispatch.}
+\proofentry{D300Stages}{\texttt{Covers}, \texttt{run\_branches}, \texttt{assemble\_stage}}
+  {Execute the ordered list, including the two permitted identity cases.}
+\proofentry{T12Control}{\texttt{run\_branches}, \texttt{assemble\_stage}}
+  {The corresponding construction with the extra query letters.}
+\proofentry{RomIndex}{\texttt{self\_test}}
+  {The table can include an instruction reading the coloring.}
+\proofentry{RomHW}{\texttt{query}}
+  {Physical read with all other wires restored.}
+\proofentry{D300Stages}{\texttt{lookup\_hits}, \texttt{rom\_step}}
+  {One table step with the same alphabet and old interpreter.}
+\proofentry{D300Schedule}{\texttt{Available.grow\_lt}, \texttt{fill20}}
+  {Smaller tap classes stay free. Reserve the widths before filling.}
+\proofentry{T12Table}{\texttt{prepared}, \texttt{cycle}, \texttt{middle}}
+  {One ordinary tail with the new taps, then one table at exponent four.}
+\proofentry{D300Capacity}{\texttt{root}, \texttt{long\_room}, \texttt{table\_exp}, \texttt{table\_room}}
+  {Initial width, next exponent and table capacities.}
+\proofentry{W9Long}{\texttt{table\_step}, \texttt{tables}, \texttt{long\_total}, \texttt{upper}}
+  {One step works at four. Induction starts at five and leads to width $121$.}
+\end{proofindex}
+\clearpage
+
+\subsection{Completing the cycle and counting common inputs}
+\begin{proofindex}
+\proofentry{Locality}{\texttt{glue99}}
+  {Choose the color for a fixed compiled word. Only its orbit is needed here.}
+\proofentry{W9Long}{\texttt{terminal}}
+  {Pass the final word and coloring to a physical cycle.}
+\proofentry{D243Physical}{\texttt{pack\_cycle}}
+  {Record the cycle on its physical layout before splitting into phases.}
+\proofentry{P8Pack}{\texttt{product}, \texttt{support\_five}}
+  {The five actions in \eqref{eq:move-conjugate} and their common supports.}
+\proofentry{P8Port}{\texttt{port\_middle}, \texttt{good}}
+  {Port rows in Proposition~\ref{prop:lists}.}
+\proofentry{P8Dense}{\texttt{central}, \texttt{good}}
+  {Cells with two actual exchange partners.}
+\proofentry{P8Light}{\texttt{current}, \texttt{good}}
+  {Other cells, including the current pair.}
+\proofentry{P8Tape}{\texttt{heavy\_eq}, \texttt{good}}
+  {Tape rows, including the moved sources of a cell.}
+\proofentry{P8Local}{\texttt{all\_rows}, \texttt{split\_program}}
+  {Assemble the four lists of size $21$.}
+\proofentry{D9Low}{\texttt{split\_ring}}
+  {Grouped ring and the additional $20$ inputs.}
+\proofentry{T12Phase}{\texttt{split\_mixed}, \texttt{split\_bound}}
+  {Extra letters with four individual identity actions. The support bound is $24$.}
+\proofentry{D224Final}{\texttt{split\_bound}}
+  {The bound $21$ for the base alphabet.}
+\proofentry{D224Clock}{\texttt{exact\_step}, \texttt{full}, \texttt{degree}}
+  {Lemma~\ref{lem:beats} and \eqref{eq:eight}. The orbit and degree use the same five actions and addresses.}
+\end{proofindex}

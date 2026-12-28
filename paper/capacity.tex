@@ -1,0 +1,266 @@
+\section{Clock sizes and integer inequalities}\label{app:capacity}
+
+We justify the choices in Section~\ref{sec:dimensions}. All word
+lengths below count physical instructions before final identity padding,
+except where a logical length is indicated. A bound $L\le 2^w$ permits
+padding to exactly $2^w$. The eight phases are applied to the padded
+word. They cost three separate bits of state, with no factor of eight
+inside any word-length estimate.
+
+\subsection{The two constructions with no absorbed clock}\label{sec:small-fit}
+
+For $n\le159$ binary addition uses at most $n$ inputs per row. For
+$160\le n\le8750$ put $M=3^p$ and $r=n-3-w-2M-64$. The exact
+intervals used for the grouped masks are
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ inclusive & $p$ & $w$ & $r$ inclusive & $\max(64+r)$ & $16M$\\
+\midrule
+$160$--$195$   &2&75 &0--35   &99   &144\\
+$196$--$303$   &3&75 &0--107  &171  &432\\
+$304$--$652$   &4&75 &0--348  &412  &1296\\
+$653$--$1624$  &5&100&0--971  &1035 &3888\\
+$1625$--$8750$ &6&100&0--7125 &7189 &11664\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $r<10M$ and $64+r\le16M$ in every row. The second condition
+pays for all the grouped mask inputs.
+
+For the word lengths in \eqref{eq:lowcost}, replace $p$ by $P_*$
+and the path height by $h_*$ from the next table. Indeed, with
+$M_*=3^{P_*}$ we have $b=2M+64+r<12M_*+64\le 2^{h_*}$.
+Write
+\[
+ C_*=(13M_*+64)4^{h_*}+1,\qquad
+ U_*=2^{2h_*+2P_*+25}.
+\]
+The logical and physical bounds are respectively $C_*+3$ and
+\[
+       1+M_*(2+4^{P_*})U_*+C_*\,2^{2P_*+21}.
+\]
+Substitution gives the following strict upper bounds, leaving room
+in both cases.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$p$ & $P_*$ & $h_*$ & Logical & Physical & Clock capacity\\
+\midrule
+$2,3,4$ &4&11&$2^{33}$&$2^{70}$&$2^{75}$\\
+$5,6$   &7&15&$2^{45}$&$2^{95}$&$2^{100}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $7\le p\le19$ the columns have lengths $M,M,r$ with $r<10M$.
+All three lengths are below $2^{34}$. To see the word bounds
+without evaluating a long word, put $v=2^{27}$. Then
+$M\le3^{19}=1\,162\,261\,467<9v$, and with $K=64+r$,
+\[
+ K+M<100v,\qquad 2M+K<109v,\qquad 3M+r+62<118v.
+\]
+The carry budget $C=4(3M+r+62)(2M+K)^2$ in
+\eqref{eq:treecost} is below $5\,607\,832\,v^3$, so $C+3<2^{104}$.
+There are $M-1$ pairs before the ring in the unrotated product and
+$3(M-1)$ after it, including both sweeps. At $415$ physical
+instructions per elementary gate, \eqref{eq:treecost} gives a length
+less than
+\[
+\begin{aligned}
+ 1+415\bigl(4\cdot9\cdot119808\cdot100^2+
+              2496\cdot5\,607\,832\bigr)v^3
+ &=1+23\,708\,131\,898\,880\,v^3\\
+ &<2^{126}.
+\end{aligned}
+\]
+Both comparisons use the same $r$. In particular no path or leaf is
+chosen anew to obtain the length bound.
+
+\subsection{The first clock and the seven blocks}\label{sec:root-fit}
+
+Let $p\ge20$ and choose $a$ least with $S=s(a)=2\cdot3^a\ge32p$.
+Put $f(p)=10+\lceil7p/4\rceil$, $t=\lceil\log_2 f(p)\rceil$ and
+$T=\lceil\log_2 S\rceil$. We record the usable bounds
+\begin{equation}\label{eq:rootbounds}
+ 32p\le S<96p,\qquad a\ge6,\qquad 2a+5\le p,\qquad
+ t\le T\le\min(2a+1,t+6).
+\end{equation}
+The first follows by minimality, and $s(5)=486<32\cdot20$.
+For $a=6$ the tap condition is $17\le p$. For $a\ge7$,
+$48(2a+5)\le3^a$ by induction from $a=7$, since the right side
+triples. Combine this with $3^a<48p$. Lastly $f(p)\le S$,
+$S\le2^{2a+1}$ and $S<64 f(p)$ prove the logarithmic bounds.
+
+The scan width need not accommodate an entire clock value as a short
+field. Since $3^4<2^7$, we have $1024M<2^{f(p)}$. In particular
+a field below $64M$ may be shifted left by up to four bits and still
+fit. For $0\le r<10M$, the initial data width $b=2M+64+r$ is below
+$13M$. The path height $h=\lceil\log_2 b\rceil$ satisfies
+$2^h<26M$, so $h\le f(p)\le2^t$. Entire clock fields are treated
+using $T$. With $g(t)=\max(\lceil5t/2\rceil,2t+6)$ we have
+$2T\le 6+g(t)$ and $5t\le2g(t)$, as needed for the comparisons and
+deterministic scans in Appendix~\ref{app:decode}.
+
+For the blocks of \eqref{eq:packed} it suffices to use
+$M\le2^{2p}$, $h\le2p+5$ and $b-2\le2^{2p+4}$. One job occupies
+$U=2^{2h+2p+25}\le 2^{6p+35}\le2^{8p}$ slots. A complete path
+block of leaves occupies $4^h V\le U$ with $V=2^{2p+21}$.
+In the cut block, $M4^p U\le2^{12p}$. In the other blocks the
+quantities $1,(M-1)U,(M-1)4^h V,(b-2)4^h V,V$ are each at most
+$2^{12p}$ by the same inequalities. The seven padded blocks together
+take $7\cdot 2^{12p}<2^S$ slots. This uses $p\ge20$ throughout.
+
+\subsection{Two ways of reading the first word}\label{sec:first-fit}
+
+For clarity we reproduce the length function from \eqref{eq:stage},
+using $x$ for the width being absorbed, $B$ for the branch allowance
+and $Q$ for one test.
+\begin{equation}\label{eq:lengthfunction}
+ \mathcal L(x,B,Q)=
+ 1+2^{37}x^7 +2B\bigl(Q+2^{19}x^3\bigr)+2^7 x^4.
+\end{equation}
+The arguments refer to the list whose execution was proved in
+Appendix~\ref{app:absorb}. Deleting unused entries from the
+certified list can only decrease this bound. The six contributions
+give
+\[
+ B_* =3\cdot2^{40}+2\cdot2^{34}+2^{24}
+     =3\,332\,911\,398\,912 <25\cdot2^{37}.
+\]
+All terms are nondecreasing in their arguments.
+
+\paragraph{The last stage uses the tree reader, $20\le p\le185$.}
+Here $S<96\cdot185<s(9)$, so $S\le s(8)=13\,122$. Also
+$f(185)=334$, whence $t\le9$, $T\le14$ and $H=19+g(t)\le43$.
+By \eqref{eq:queries} the test costs at most
+\[
+ Q=2+8\cdot4^H(2T+1)\le 2+29\cdot2^{89}.
+\]
+In \eqref{eq:lengthfunction} the contribution of the large term
+$29\cdot2^{89}$ is below $725\cdot2^{127}$. Since
+$S<13\cdot2^{10}$ and $13^7<2^{26}$, the head
+$1+2^{37}S^7$ is below $2^{133}$. The remaining terms
+$2B_*(2+2^{19}S^3)+2^7 S^4$ are below $2^{106}$, using $S<2^{14}$
+and $B_*<2^{42}$. Thus $\mathcal L(S,B_*,Q)<2^{137}<2^S$.
+For $141\le p\le185$ the parameters are $(a,t,T)=(8,9,14)$.
+Even $2B_*\cdot29\cdot2^{89}$ exceeds $2^{136}$. This explains
+the chosen width for this estimate, without imposing any lower
+bound on a network.
+
+\paragraph{The first stage is to be stored, $186\le p\le509$.}
+Now $S<96\cdot509<s(10)$, hence $S\le s(9)=39\,366$.
+From $f(509)=901$ we get $t\le10$ and $H\le45$. We need the test
+implemented in the base alphabet, with $Q=224(4S+1)4^H$.
+Since $4S+1<5\cdot2^{15}$, its contribution $2B_*Q$ is below
+$28\,000\cdot2^{143}$. The rest of \eqref{eq:lengthfunction} is
+below $2^{151}$ by $S<2^{16}$ and $B_*<2^{42}$. It follows that
+\[
+             \mathcal L(S,B_*,Q)<2^{158}\le 2^{162}.
+\]
+We use $s(4)=162$ as the actual width. It is smaller than $S$.
+The extra padding belongs to the word whose names are read at
+the next stage.
+
+\subsection{Room for a table step}\label{sec:table-fit}
+
+At exponent $j>0$ set $x=s(j)$. The cost in
+\eqref{eq:tablecost} satisfies
+\begin{equation}\label{eq:tableexp}
+ \mathcal L(x,842939,2^{20}x^2)
+ \le 2^{44}x^7
+ \le 2^{44+7(2j+1)} .
+\end{equation}
+Indeed $x\ge1$, and after bounding every power by $x^7$ the
+coefficient is at most
+$1+2^{37}+2\cdot842939(2^{20}+2^{19})+2^7<2^{44}$.
+At $j=4$ the exponent is $107$, and at $j=5$ it is $121$.
+Both fit a final clock of width $121$, which is smaller than
+either $s(4)$ or $s(5)$.
+
+For the interval starting at $p=186$ use \emph{one} step at $j=4$.
+We have $2\cdot4+5\le p$ and $s(4)+23+1=186\le p$.
+The first stage has already reserved the taps of exponent $a>4$,
+so the taps of exponent four are still free. The stored word is the
+one produced on that enlarged layout, with its original dictionary.
+This checks the table hypotheses even at equality. The resulting
+total width is $S+162+121$. The induction below has a different
+base case.
+
+\paragraph{Why the same final bound at the next switch?}
+At both $p=509$ and $p=510$ the initial width is $s(9)=39\,366$.
+At $509$ the intermediate width $162$ uses $186$ digits.
+At $510$ we can store a wider word, of width $486$, using exactly
+$486+24=510$ digits. This lets us use a single argument that works
+for arbitrarily large $p$. For these two successive exponents the
+main widths are
+\[
+ \begin{array}{c|rrr|r}
+ p & S &\text{next}& w &u\\ \hline
+ 509&39\,366&162&121&39\,649\\
+ 510&39\,366&486&121&39\,973
+ \end{array}
+\]
+The change of $324$ in $u$ affects the space left over. Only $w$
+enters the degree bound in full, and both final words use the same
+alphabet. We next justify this choice from $510$ onward.
+
+\newpage
+\subsection{An unbounded range of dimensions}\label{sec:tail-fit}
+
+For $p\ge510$, use the general first-stage allowances
+\[
+   B=2^{54},\qquad Q=336(4S+1)4^{19+4t}.
+\]
+The refined partition also suffices for these allowances, since
+$B_*\le B$ and $g(t)\le 4t$ for $t\ge3$. The formal proof for this
+range uses the coarser partition directly. We claim
+\begin{equation}\label{eq:first-long}
+ \mathcal L(S,B,Q)\le2^{105+T+8t}\le2^{105+9(2a+1)} .
+\end{equation}
+Indeed $336(4S+1)\le2^{11+T}$, so $2^{55}Q\le2^{104+T+8t}$.
+Put $e=102+T+8t$. The other four terms have exponents bounded
+respectively by $0,37+7T,74+3T,7+4T$. All are at most $e$ by
+$T\le t+6$, so their sum is at most $4\cdot2^e$. This proves the
+first inequality. The second follows from \eqref{eq:rootbounds}.
+
+Now $a\ge9$ since $32p>s(8)$. Choose the first table exponent
+\[
+        d_0=\begin{cases}5& a=9,10,\\a-6& a\ge11.\end{cases}
+\]
+Then $5\le d_0<a$, $3s(d_0)\le S$, $s(d_0)+24\le p$ and
+$105+9(2a+1)\le s(d_0)$. For $a=9,10$ use $s(5)=486$ and
+$486+24=510$. For $a\ge11$ we have $s(d_0)=S/729<96p/729$,
+which gives the storage inequality. At $a=11$ the exponent bound
+is $312\le486$, and thereafter the right side triples while the
+left side increases by $18$. Thus \eqref{eq:first-long} fits width
+$s(d_0)$.
+
+For $j>5$ absorb width $s(j)$ into a word of width $s(j-1)$.
+Indeed $44+7(2j+1)\le s(j-1)$ by induction from $121\le162$ at
+$j=5$, so \eqref{eq:tableexp} applies. The strict decrease preserves
+the two inequalities $2j+5\le p$ and $s(j)+24\le p$, leaves the
+smaller tap classes free, and separates the table addresses.
+At $j=5$ finish directly at width $121$. The total from exponent
+$j$ down through this final clock is less than $2s(j)$, since
+$121+s(5)<2s(5)$ and $s(j)+2s(j-1)<2s(j)$. Including $S$ gives
+$u<S+2s(d_0)<2S$. This argument gives the entire infinite range.
+
+\subsection{Filling after reservation}\label{sec:fill-fit}
+
+For $n\ge A(7)$ choose the unique $p\ge7$ with
+$4M\le n-3<12M$. All the allowances used to choose the clocks were
+uniform in $0\le r<10M$. For $7\le p<20$, $u+64=190\le2M$.
+For $p\ge20$ each of the three schedules satisfies $u<192p$ by
+\eqref{eq:rootbounds} and the bounds just proved. We have
+$192p\le3^p$ by induction from $20$, hence $u+64\le2M$ here too.
+Only now set $r=n-3-u-2M-64$. This gives
+\[
+       0\le2M-u-64\le r\le10M-u-65<10M.
+\]
+The standard mask holds the entire suffix since
+$16(2M/3-64)-10M=2M/3-1024>0$ for $p\ge7$. The interval for $r$
+has $8M$ integers, exactly the number of choices of $n$ at this
+$p$. Its last dimension is $12M+2$, followed by $4(3M)+3$.
+All clocks, including the three phase bits, are therefore counted
+once even where the schedule changes.

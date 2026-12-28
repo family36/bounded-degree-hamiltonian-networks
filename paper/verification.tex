@@ -1,0 +1,93 @@
+\section{Verification and limits}\label{sec:verification}
+
+\paragraph{What Lean proves.}
+In \texttt{D164Final.lean}, namespace \texttt{ReturnFocus.D164Final},
+\texttt{realizable} has type
+\[
+ \forall n:\mathbb N,\quad 1\le n\ \longrightarrow\
+                  \text{\texttt{Target.Realizable}}\ n\ 164 .
+\]
+The theorem \texttt{expanded}, proved directly by \texttt{realizable},
+asserts that one $f$ on Boolean vectors of length $n$ satisfies
+\[
+ \begin{gathered}
+ f\text{ is injective and surjective},\qquad
+       \exists x_0\ \forall y\ \exists k\in\mathbb N,\ f^k(x_0)=y,\\
+ \forall i,\qquad
+ \#\{j:\exists x,\ f(x\oplus e_j)_i\ne f(x)_i\}\le164 .
+ \end{gathered}
+\]
+Iteration starts at the identity and always uses the same $f$.
+The count ranges over each coordinate once, including $j=i$. The witness
+$x$ may depend on $i,j$ and the time $k$ on $y$.
+
+The finite permutation argument in Section~\ref{sec:clock} gives
+$f^k(x)=x$ exactly when $2^n$ divides $k$, for every $x$.
+This last equivalence is explicit in the first version's
+\texttt{AllDimensions.exact\_cycle} for an unspecified common
+bound. For $164$ it is a consequence of the displayed type.
+For $n\ge A(186)$ two theorems together give
+\texttt{Target.Realizable} $n$ $145$. Use \texttt{middle} for
+$A(186)\le n<A(510)$ and \texttt{upper} for $n\ge A(510)$.
+The same orbit argument applies. Appendix~\ref{app:lean}
+traces the bounds to their proof steps.
+
+\paragraph{Following the maximum through the proof.}
+For a short route through the sources, start with \texttt{short} in
+\texttt{D164Final.lean}. Its hypotheses are
+$A(20)\le n<A(186)$. After reserving the phase bits,
+\texttt{short\_inner} works with $m=n-3$. The following three
+checks connect the count to the orbit.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \texttt{T12Capacity.short\_capacity} bounds the cost at the
+      selected widths. The width $137$ is a budget for a padded
+      word. The claim only requires the word to fit.
+\item \texttt{T12Bands.short\_fill} supplies the suffix and one
+      list of branches with both the reader and output guarantees
+      and the required length bound. This is where the cost
+      calculation meets the decoded word.
+\item \texttt{T12Stage.cycle} uses this list for the clocked
+      action and the common input bound of $24$. Applying the
+      eight-phase construction to that word gives the orbit
+      and $3+137+24$ on one map.
+\end{enumerate}
+In the next interval the corresponding intermediate
+word must be stored. The proof of \texttt{T12Table.cycle} passes
+the actual list from \texttt{prepared} to \texttt{W9Long.table\_step},
+with the taps that belong to this list. This is the single
+exponent-four step in Table~\ref{tab:switch}.
+
+\paragraph{How to check the result.}
+In a fresh copy of this version, use Lean 4.36.0 with its bundled
+libraries and Python 3.10 or later. From the distribution root run
+\begin{center}
+\texttt{python -IB -X utf8 formal/replay.py}
+\end{center}
+See \texttt{formal/README.md} for toolchain selection and logs.
+The replay builds 220 modules and rechecks the result and its
+imports with \texttt{leanchecker}. The final axiom reports list
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+For the integer checks alone, append \texttt{-{}-arithmetic-only}.
+This checks the finite tables and transitions, with $p=510$ as
+one example. Appendix~\ref{app:capacity} and its formal counterpart
+prove the infinite range by induction.
+
+\paragraph{Scope.}
+The independent logarithmic bound in Appendix~\ref{app:log}, the
+illustrative examples, the literature comparisons and the limit of
+the ratio in Section~\ref{sec:dimensions} are paper arguments.
+The formal development certifies the network theorem.
+It does not certify the wording of the manuscript. The smallest
+uniform bound remains open. We give no bound on out-degree or on
+the in-degree of the inverse, no efficient uniform construction
+algorithm, and no result for a general alphabet.
+
+\paragraph{Authorship and review.}
+OpenAI Codex agents contributed to the construction, proofs,
+formalization, literature checks, writing, diagrams and verification.
+AI agents performed the detailed proof and computation checks.
+Gemini Neon High reviewed the preceding draft. Claude Opus 5.6
+reviewed its opening. The full Claude session switched automatically
+to Opus 5.5, which read the source. These reviews predate the present
+revisions. No line-by-line verification by the author is claimed.
+This preprint has not undergone external peer review.

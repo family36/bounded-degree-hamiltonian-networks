@@ -1,0 +1,272 @@
+\section{Obtaining the first cycle}\label{sec:seed}
+
+A cycle on $2^b$ points is odd. A gate that permutes a proper
+subset of the $b$ bits, independently of the remaining bits and
+fixing them, induces an even permutation. Indeed the action occurs
+in an even number of identical copies. There is no such obstruction
+for a simultaneous update that reads a few inputs in \emph{each}
+row but uses the whole state. We exploit this difference once per
+word. The further issue is how to turn the odd action into one
+cycle. A transposition has the right sign and can still leave
+almost every point fixed.
+
+\subsection{A ring with a distinguished last cell}
+
+Take $M=3^p$ cells, $p\ge2$, each with bits $(x_i,y_i)$, and put
+$N=M-1$. The indices run from 0 to $N$, with neighbors taken
+cyclically. Besides the cells use a list $z$ of $K=64+r$ auxiliary bits,
+the 64 work bits, called \emph{ports} $Y_0,\ldots,Y_{63}$,
+followed by the $r$ extra bits $V_0,\ldots,V_{r-1}$.
+These extra bits form the original tape. Each absorbed clock
+goes in front of them, leaving them as a suffix.
+All $b=2M+K$ bits vary freely.
+
+Give the four bit patterns at a cell the following meanings.
+A live cell carries a value in the field of three elements.
+\[
+\begin{array}{c|cccc}
+(x_i,y_i) & 00&10&01&11\\ \hline
+\text{symbol} &\bot&0&1&-1\\
+\text{live flag }\ell_i &0&1&1&1\\
+\text{value }v_i\in\mathbb F_3&0&0&1&-1
+\end{array}
+\]
+A dead cell $\bot$ contributes zero to its neighbor and cannot
+itself change. A live zero can change. This encoding uses all four
+patterns, and the flag is determined by the pair.
+
+Assign each auxiliary bit $z_j$ to an edge $\lambda(j)$. Edge $i$
+goes from $i+1$ to $i$. Put
+\[
+ \mu_i=\bigwedge_{\lambda(j)=i}z_j,\qquad
+ d_i=\ell_i\mu_i,\qquad e_i=d_i\ell_{i+1}.
+\]
+Empty conjunctions have value one. The assignments in
+Appendix~\ref{app:hardware} put at most 16 inputs at each edge.
+An edge is a \emph{cut} if $e_i=0$. The exceptional letter $R$
+on this layout performs the simultaneous operation
+\begin{equation}\label{eq:ring}
+ R_\mu\colon\qquad \ell_i'=\ell_i,\quad
+ v_i'=v_i+d_i v_{i+1}\quad(0\le i<M),\qquad z'=z .
+\end{equation}
+Here $0,1$ in a field calculation are the corresponding field elements.
+Every output uses the input values throughout. In particular a live
+zero at the source may make the addition zero without making a cut.
+The whole pattern of masks and flags is preserved. All edges are
+open precisely on the event
+\[
+ \Open=\bigwedge_{i=0}^{N}e_i
+       =\bigwedge_{i=0}^{N}d_i
+       =\bigwedge_{j<K}z_j\ \wedge\
+                         \bigwedge_{i=0}^{N}(x_i\vee y_i).
+\]
+
+\subsection{What goes around the ring}
+
+Freeze the masks and flags. Suppose we know the output values
+$u_0,\ldots,u_{N-1}$ of the first $N$ cells. Given a proposed old
+last value $q$, solve backwards by
+\[
+ r_N(q)=q,\qquad r_i(q)=u_i-d_i r_{i+1}(q)
+             \quad(i=N-1,\ldots,0).
+\]
+As $N$ is even, repeated substitution gives
+\[
+ r_0(q)=r_0(0)+\Big(\prod_{i<N}d_i\Big)q .
+\]
+At $q=v_N$ these are exactly the old values. The last output must be
+\begin{equation}\label{eq:last}
+ u_N=d_N r_0(0)+\Big(1+\prod_{i=0}^{N}d_i\Big)v_N .
+\end{equation}
+The coefficient of $v_N$ is 1 on a cut ring and $2=-1$ otherwise.
+It never vanishes. This proves reversibility on every pattern.
+The dead final cell case has $u_N=v_N=0$. The same argument works
+for any masks supplied by unchanged wires. No periodic placement of
+cuts is needed for reversibility.
+
+Equation~\eqref{eq:last} suggests isolating the exceptional minus
+sign. Let $\mathcal{B}$ add from each right neighbor in increasing target order
+$0,\ldots,N-1$, leaving the last cell alone. This produces the
+simultaneous prefix because every source still has its old value.
+Let $A_0$ add $d_N r_0(0)$ to the last cell using that prefix, and let
+$\nu$ negate that cell on $\Open$ only. In chronological order,
+\[
+                        R_\mu=\mathcal{B};\nu;A_0 .
+\]
+All three factors preserve the mask and flag pattern. The following
+preparation $\Pre$ and correction $\Post$ give
+$\Pre;R_\mu;\Post=\nu$ on both kinds of patterns.
+\[
+\begin{array}{c|cc}
+ &\Open&\neg\Open\\ \hline
+ \Pre & \mathcal{B}^{-1} & \mathrm{id}\\
+ \Post& A_0^{-1}& A_0^{-1};\mathcal{B}^{-1}
+\end{array}
+\]
+On the open ring $r_0(0)=\sum_{i<N}(-1)^i u_i$. The post-correction
+therefore uses a sequence of subtractions and additions into the
+last cell. On a cut ring the entire update is undone. If edge $c$
+is cut, row $c$ still has its input value. Subtract at targets
+\[
+            c-1,c-2,\ldots,0,N,N-1,\ldots,c+1,
+\]
+omitting empty parts, with the actual masks. At each target the
+source has already been restored. We can test a cut without
+storing its location. For the \emph{first} cut at $c$, the first
+$c$ edges are open and edge $c$ is cut.
+Section~\ref{sec:jobs} uses these prefix tests either to select
+one row of jobs or to retain the right parts of two sweeps.
+
+\paragraph{A three-cell calculation.}
+To illustrate the identity alone, take three live cells, with old
+values $(1,1,-1)$. On an open ring the simultaneous result is
+$(-1,0,0)$. From the first two outputs we reconstruct
+$r_0(q)=u_0-u_1+q$, and so the last output is
+$u_0-u_1-v_2=0$. Subtracting $u_0-u_1$ leaves $1$, the negative
+of the old last value. Now close edge 1 only. The result is
+$(-1,1,0)$. Its middle value is already the old $v_1$. Subtract
+it from the first value, obtaining $1$. Subtract this restored
+value from the last, obtaining $-1$. The sign change on the open
+ring is precisely the part we avoid cancelling. The dimensions
+used for the actual programs below start with nine cells.
+
+\subsection{From liveness to binary carries}
+
+Negation on a live cell exchanges $01$ and $11$ and fixes $10$.
+Thus $\nu$ flips $x_N$ precisely under the condition
+\[
+ G_0=y_N\ \wedge\ \bigwedge_{j<K}z_j\
+                  \wedge\ \bigwedge_{i<N}(x_i\vee y_i).
+\]
+This exchanges $3^N$ pairs of states, since the $N$ earlier cells
+can independently take any of three live values. Each such pair is
+exchanged once. The other factors $\mathcal{B},A_0$ are even, as translations
+of one live trit at a time give cycles of length three or fixed
+points with all other trits fixed. In particular the initial $R$
+is odd. Every auxiliary bit participates in the test, including
+ones later used for routing or temporary storage.
+
+Order the $b$ bits, least significant first, as
+\begin{equation}\label{eq:order}
+ (\xi_0,\ldots,\xi_{b-1})=
+ (z_0,\ldots,z_{K-1},x_0,\ldots,x_{N-1},
+                    y_0,\ldots,y_{N-1},y_N,x_N).
+\end{equation}
+To increment, the top bit should flip only when all lower bits are
+one. We can change the guard a pair at a time. Let $G_i$ be $G_0$
+with the first $i$ disjunctions replaced by conjunctions. For
+$i=0,\ldots,N-1$ add $G_i\oplus G_{i+1}$ to $x_N$ modulo two.
+These additions telescope. Concretely, if $D_i$ denotes the part
+of $G_i$ outside $y_N$ and pair $i$, the patch is
+\begin{equation}\label{eq:patch}
+ x_N\gets x_N\oplus\bigl(D_i\wedge y_N\wedge(x_i\oplus y_i)\bigr).
+\end{equation}
+The local factor flips the top bit on two assignments of the pair,
+so the patch is a guarded double transposition on four bits. This
+two-at-a-time correction is the reason the ordinary gates can do it.
+For example, changing the first live test to a test for $11$
+removes the two cases $10,01$ for each choice of the remaining
+live pairs. One case $11$ survives.
+
+Next, for $i=b-2,\ldots,1$ in descending order, flip $\xi_i$
+when $\xi_{i-1}=1$ and all bits below it are one. Include
+$\xi_{i+1}$ as an unrestricted third bit in the local block. The
+local action is again a double transposition. Finally flip $\xi_0$.
+At every descending step all lower bits have their original values.
+Let $\Carry$ denote the patches, descending gates and final flip.
+Then $\nu;\Carry$ is addition of one, including overflow.
+
+\begin{proposition}[The seed]\label{prop:seed}
+Let each auxiliary bit be assigned as above. With $\Inc_b$ denoting
+increment in order~\eqref{eq:order}, the chronological word
+\begin{equation}\label{eq:seed}
+     R_\mu;\Post;\Carry;\Pre
+              \quad\text{has map}\quad
+                 \Pre\circ\Inc_b\circ\Pre^{-1}.
+\end{equation}
+In particular it is a single cycle on $X_b$ and starts with its
+only exceptional instruction.
+\end{proposition}
+\begin{proof}
+We have proved $\Pre;R_\mu;\Post;\Carry=\Inc_b$. The preparation
+$\Pre$ is a permutation since $\mathcal{B}$ preserves the pattern on which
+it acts. Rotate this first factor to the end to obtain the stated
+conjugate. The final $\Pre$ tests the pattern \emph{after} the
+carry. The proof uses no saved copy of the earlier pattern.
+\end{proof}
+
+\subsection{Three implementations of the same product}
+
+The next clock has to execute actual instructions. We use gates on a
+fixed set of terminals, permutations of wires, and simultaneous
+operations on disjoint triples of cells. The auxiliary regions of
+the state may contain arbitrary data, so we use a borrowed bit only
+through a word which returns it to its previous value. A related
+construction for multiple controls appears in Barenco et al.%
+~\cite[Lemmas~7.2--7.3]{barenco1995}. For instance,
+suppose two control groups have conjunctions $f,g$ and a distinct
+bit $z'$ can be borrowed. Use the four updates
+\[
+ z'\gets z'\oplus f,\qquad x\gets x\oplus z'g,\qquad
+ z'\gets z'\oplus f,\qquad x\gets x\oplus z'g .
+\]
+Together they add $fg$ to $x$ for either incoming value of $z'$.
+Recursing gives a gate with many controls. The elementary gates
+at the bottom of this recursion flip a target unconditionally (NOT),
+on one bit (CNOT), or on two bits both being one (Toffoli).
+
+We combine logical tests by commutators, as in Barrington's
+permutation programs~\cite[pp.~152--153]{barrington1989}.
+To control a double transposition by a long conjunction of pair
+tests, use a \emph{frame} of six distinct local patterns. Number
+them so the desired action is $(1\,2)(3\,4)$. Give the first half
+of the tests to $U=(1\,3)(4\,2)$ and the rest to $V=(3\,4)(5\,6)$.
+Use each permutation only when all its assigned tests pass.
+Then $V;U;V;U$ gives the desired action when both pass and cancels
+otherwise. Each child again requires a double transposition on
+these same six patterns, which permits iteration. The two extra
+patterns are part of the local alphabet and impose no condition on
+the input. Appendix~\ref{app:hardware} gives the resulting lists
+of elementary gates on named wires anywhere in the layout. Reaching
+these wires is part of the cost.
+
+\begin{lemma}[Physical realizations]\label{lem:seeds}
+Suppose $0\le r<10M$. The following lists realize
+Proposition~\ref{prop:seed} on every input, with identity padding
+and no dependence on $\beta$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item For $2\le p\le6$ and $K\le16M$, group consecutive sets of at
+      most 16 auxiliary wires at the edges. A clock of 75 bits
+      suffices through $p=4$, and 100 through $p=6$.
+\item For $7\le p\le19$, use separate edges for the ports, blocks of
+      at most 16 extra bits, and the two descending sweeps. A clock
+      of 126 bits suffices. The only additional instructions beyond
+      the fixed alphabet exchange along an edge of one of three
+      binary trees.
+\item For $p\ge20$, use the same mask convention as in (ii) and a
+      clock of $S=s(a)=2\cdot3^a$ bits with $32p\le S<96p$.
+      The word has six separately addressed ordinary parts. It uses
+      only the fixed alphabet, with no tree instructions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof with details in Appendices~\ref{app:word} and~\ref{app:capacity}]
+The first and third lists reach a cell or tape position by rotations
+and their inverses. They have room for a separate row of subtractions
+for each possible first cut. In the second list the two sweeps
+reduce the number of jobs, and paths in three trees replace long
+rotations. The trees have columns $(x_i)$, $(y_i)$ and $(V_i)$.
+A nonroot position $j$ has parent $\lfloor j/2\rfloor$. Thus only
+three extra neighbors per wire suffice for \emph{all} edge swaps.
+When several arguments move we update the locations of the others
+after each swap. Reversing the moves after executing the gate puts
+the result in the intended wire.
+
+Lemma~\ref{lem:expansion} identifies the logical and physical
+products. The three length bounds before padding are
+\eqref{eq:lowcost}, \eqref{eq:treecost} and~\eqref{eq:packed}.
+Sections~\ref{sec:small-fit} and~\ref{sec:root-fit} verify that they fit. The third list
+must also be read by the next clock. Its ordered parts are the
+open-ring correction, cut rows, patches, lower carries, final NOT
+and preparation. Separating them into equal address blocks lets us
+read the location by taking binary fields of the address.
+\end{proof}

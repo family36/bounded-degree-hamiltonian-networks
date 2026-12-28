@@ -1,3 +1,6 @@
+/reviews/
+/replay*/
+/build*/
 *.aux
 *.bbl
 *.blg

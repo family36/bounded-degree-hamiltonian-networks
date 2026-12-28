@@ -1,0 +1,105 @@
+\section{What one clock must do for the next}\label{sec:clock}
+
+\subsection{One step and one return}
+
+Write $X_d=\{0,1\}^d$. Identify a $w$-bit address with an integer
+modulo $2^w$, low bit first. A word $P$ on $b$ data bits specifies
+a name at each of the $2^w$ addresses. We fill unused addresses with
+the identity name $\nop$. A coloring $\beta$ assigns a fixed
+bit to each cell of the ring used below. It and the layout give
+the interpretation $G^\beta_g$ of each name $g$. The wiring stays
+fixed during execution. In particular an exchange moves bit values.
+The color at each site stays in place. Each mask continues to read
+the same positions, even when those positions hold different values.
+Our notation for chronological
+order is $U;V=V\circ U$. Thus
+\begin{align*}
+ E_\beta(P)&=G^\beta_{P(0)};\cdots;G^\beta_{P(2^w-1)}
+                      &&\text{on }X_b,\\
+ T_\beta(P)(i,x)&=(i+1,G^\beta_{P(i)}x)
+                      &&\text{on }X_w\times X_b .
+\end{align*}
+The clock word can be very long even though specifying its \emph{current
+address} takes only $w$ bits.
+
+\begin{lemma}[Clock extension]\label{lem:clock}
+Let $P$ have equally sized finite data spaces at all addresses.
+If $E_\beta(P)$ is a single cycle on the data, then $T_\beta(P)$
+is a single cycle on all address--data pairs.
+\end{lemma}
+\begin{proof}
+At address zero each lap applies $E_\beta(P)$, so the orbit visits
+all $D$ data values there and first returns after $2^w D$ steps.
+Indeed any return requires whole laps. The prefix ending just
+before address $i$ is injective, since a collision would persist
+through the rest of the word. Equal cardinalities make it onto.
+Thus the same orbit visits every data value at every address $i$.
+Any pair may serve as the starting point.
+\end{proof}
+
+This also explains the equivalent formulations of Hamiltonicity in
+the theorem and in Section~\ref{sec:verification}. A permutation of
+a finite set is a disjoint union of cycles. If one point reaches
+every point, its cycle exhausts the set. On $X_n$ the return times
+at \emph{each} point are exactly the multiples of $2^n$, including
+zero.
+
+\subsection{Absorption}
+
+At level $j$ the word $P_j$ has width $w_j$ and acts on $b_j$
+data bits. Set $b_{j+1}=w_j+b_j$. We keep the same state bits,
+regarding the whole old pair $(i,x)$ as data for a new clock. The
+change of time unit is the important part of this construction.
+The middle rows of Table~\ref{tab:time} have the same domain under
+concatenation. We require the equality
+\begin{equation}\label{eq:absorb}
+ E_\beta(P_{j+1})(i,x)=T_\beta(P_j)(i,x)
+                    =(i+1,G^\beta_{P_j(i)}x)
+\end{equation}
+for \emph{every} $i,x$, including the old padding addresses. This
+allows us to apply Lemma~\ref{lem:clock} successively. If the seed
+product $E_\beta(P_0)$ is one cycle, all the products and all the
+clocked maps are one cycle.
+
+The nonzero old address in Section~\ref{sec:guide} illustrates why
+we require~\eqref{eq:absorb} at every address. The same new lap
+has to advance the old clock on a padding entry, on a nontrivial
+instruction, and at the wraparound. In a large instance we must
+implement the choice without assuming an arbitrary address test as
+one instruction.
+
+\subsection{Conditions to maintain}
+
+We design all the words before choosing the coloring. When we use a
+table for $P_j$, it must store exactly the following bits at distinct
+specified sites, for each address $i$ and each dictionary name $g$,
+\begin{equation}\label{eq:storage}
+               \beta(\alpha(w_j,i,g))=[P_j(i)=g].
+\end{equation}
+In particular the table includes the exceptional name and every
+padding entry. The coloring is part of the wiring. We never reserve
+a state bit for its value. The sites for different widths are disjoint
+by construction (Appendix~\ref{app:absorb}).
+
+For each word that will itself undergo absorption, we maintain
+three properties.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item The word has a single exceptional instruction at address zero.
+      All other entries are legal ordinary instructions, each an
+      involution. When another absorption is needed the same
+      dictionary suffices.
+\item The layout identifies the old clock bits already absorbed.
+      Each new set of connections for a clock uses free edges and
+      keeps the older connections to their original bits.
+\item At the first absorption there is a direct test of the entries
+      of the seed word. Thereafter we have room for~\eqref{eq:storage}
+      whenever a further absorption is needed. The new list of names
+      is independent of $\beta$. Its product satisfies~\eqref{eq:absorb}
+      for every coloring meeting that step's storage condition.
+\end{enumerate}
+The first two properties concern the word and layout. The last
+connects them to the action under a coloring. A single $\beta$
+meeting all the storage conditions at once will therefore suffice,
+even if a stored name is itself an instruction that reads $\beta$.
+We first build the seed and then prove that an absorption is possible
+within an explicit length bound.

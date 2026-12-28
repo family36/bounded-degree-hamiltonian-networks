@@ -561,9 +561,9 @@ theorem exponent_bound {a K k : Nat} (hk : k ≤ K*(2*a+1)) (hb : b ≤ K*(2*a+1
   rw [Nat.one_mul,← Nat.pow_two] at he
   omega
 
-/-- No formula-depth or edge-test assumption remains: a one-bit transition
-    table suffices. The unresolved step is exhibiting this small table for
-    the padded base *word*, not its conversion to a physical query. -/
+/-- A one-bit transition table suffices. For the padded base word
+    the caller must supply such a table. This lemma converts it to
+    a physical query. -/
 theorem initial_decoder {a K k : Nat} (prog : Bits b → Branch (Hierarchy.s a) b)
     (hk : k ≤ K*(2*a+1)) (hb : b ≤ K*(2*a+1)) (start accept : Bits b) :
     ∃ W : List Op, W.length ≤ Hierarchy.budget (14+2*K*(K+1)) a ∧

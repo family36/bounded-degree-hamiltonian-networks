@@ -1,0 +1,363 @@
+\section{Compiling a clocked step and bounding the inputs}\label{sec:compile}
+
+Two different sizes matter now. The length of a word determines how
+many \emph{addresses} its next clock needs. The number of different
+inputs that can affect a physical wire, over all those addresses,
+determines its degree. When the seed clock is too wide we first
+shorten it, keeping track of the letters used in doing so. In all
+cases we then split each letter into five
+actions to control the second size. The final small clock selecting
+these actions is added only once.
+
+\subsection{An interface for a shorter program}
+
+Let $P$ be a word to be absorbed, on the layout of
+Appendix~\ref{app:hardware}. The tape consists of the already
+absorbed clocks followed by the $r$ extra bits. The exceptional letter
+$R$ occurs at address zero alone, and every other name belongs to
+the ordinary part of the fixed dictionary. In this section $S$ denotes
+the current width to be absorbed, whether it is the first width or
+a later one. The old $S$-bit address $X$ becomes a prefix of the
+new tape. Its numerical value is $i$.
+
+A \emph{branch} is a pair $(g,f)$ of an ordinary name and a Boolean
+function of $X$. Use an ordered list of at most $B$ branches.
+Require the list of names with true tests, in order, to be
+\[
+ \begin{array}{c|c}
+ P(i)&\text{enabled names}\\\hline
+ R & [\,]\\
+ \nop & [\,]\text{ or }[\nop]\\
+ g\notin\{R,\nop\} & [g].
+ \end{array}
+\]
+The multiplicities here matter. For each test and each prescribed
+port $z$, require a query of at most $Q$ letters whose only effect
+is $z\gets z\oplus f(X)$. It has to work for both incoming values
+of $z$ and all contents of every other wire. This includes the old
+clock itself. Queries act on the enlarged layout, before introducing
+any new clock to execute the resulting word. They may assume the
+current storage condition~\eqref{eq:storage} if a table is used.
+
+\begin{proposition}[Cost of absorbing a clock]\label{prop:step}
+Suppose $p\ge20$, $r<10M$, $S=s(a)=2\cdot3^a$ with $a>0$ and
+$2a+5\le p$. Assume the tap classes of exponent $a$ specified
+below are free. Given a branch list and queries as above, chosen
+independently of the coloring, one can realize
+\eqref{eq:absorb} by a single list of length at most
+\begin{equation}\label{eq:stage}
+ \mathcal L(S,B,Q)=
+ 1+2^{37}S^7+2B\bigl(Q+2^{19}S^3\bigr)+2^7S^4 .
+\end{equation}
+This holds on every old state for every coloring satisfying the
+query conditions. If the queries use only ordinary letters, the
+new list again starts with $R$ and has an ordinary tail. The new
+taps leave all previously free classes of smaller positive exponents
+free. Thus whenever $\mathcal L(S,B,Q)\le2^{w'}$ for $w'<S$,
+end padding gives a shorter clock. A further table step will also
+need space for the table.
+\end{proposition}
+
+\begin{proof}
+We give the construction here, with the individual physical words
+and their costs proved in Appendix~\ref{app:absorb}.
+
+\paragraph{Run a ring once and cancel it where unwanted.}
+It is difficult to apply the old ring only at address zero.
+Instead use one ring on the enlarged layout at the start of the
+new word. It consults a modified mask. At edges of index
+\[
+        t\equiv 3^a(1+3h)\pmod{\Lambda},\qquad
+        \Lambda=3^{2a+5},\qquad 0\le h<S ,
+\]
+replace a free mask value 1 by $1-X_h$. These are the tap classes
+of exponent $a$. They are distinct, have exact 3-adic valuation $a$,
+and miss the reserved edges and extra-bit masks, all at nonmultiples
+of three. When prepending $X$, shift older tap references by $S$
+so that they continue to point to the same old bits. A temporary
+wire exchange in a word never edits these references.
+
+For $X=0$ the result is exactly the old ring. Otherwise take the
+least $h$ with $X_h=1$. The corresponding cuts occur at intervals
+of length $\Lambda$, which divides $M$. Undo the simultaneous
+update as in Section~\ref{sec:seed}, now working backwards from
+\emph{all} these cuts in parallel. After $d$ layers every target
+at distance at most $d$ to the left of such a cut has its original
+value. Its right neighbor was available one layer earlier.
+The scan needs $\Lambda-1$ layers even as $M$ grows. This use of
+periodic cuts bounds the time to cancel an unwanted update. The
+invertibility proof in~\eqref{eq:last} worked for arbitrary masks.
+
+We include a scan for every candidate $h$, conditioned on its being
+the least set bit. The conditions can be tested by inspecting
+translated copies of the mask at the prescribed classes. To act on
+a single residue class with the fixed alphabet, exploit two classes
+of triples distinguished by their first nonzero ternary digit.
+Translating one of these classes and intersecting it with the other
+isolates the required spacing. A product of exchanges cancels off
+the intersection. Lemma~\ref{step:select} gives the words and bounds
+the full correction by $2^{37}S^7$ letters. In particular we pay for
+all candidate scans even at $X=0$.
+
+\paragraph{Select the ordinary instruction without a clean bit.}
+For an ordinary name $g$ write $U$ for its action on the
+\emph{old} layout. By Lemma~\ref{lem:ctrl} there is a port $z$
+preserved by $U$ whose flip commutes with $U$. A word $V_g$ of
+length at most $2^{19}S^3$ on the new layout applies $U$ under
+control of $z$, restoring the entire prefix. This is stronger than
+just controlling the new interpretation of $g$. For example, a
+reflection of the old tape must now reflect only a suffix of the new
+one. A simultaneous XOR of the old bulk mask must compensate for
+all newly added taps. The cost includes these corrections.
+
+For the branch $(g,f)$ use the query $Q_{f,z}$ for this \emph{same}
+port and execute
+\[
+                      Q_{f,z}\ ;\ V_g\ ;\ Q_{f,z}\ ;\ V_g .
+\]
+Both queries see the same $X$. The controls at the two executions
+of $V_g$ are $z_{\rm in}\oplus f(X)$ and $z_{\rm in}$, in order.
+Since $U$ is an involution, the net action is $U^{f(X)}$ on the
+old data, with the borrowed bit restored. Thus concatenating the
+blocks gives precisely the ordered product of the enabled names.
+At a table step this works even if $g$ itself uses the coloring.
+
+\paragraph{Advance the prefix.}
+Only after all these tests, increment $X$ modulo $2^S$. Flip its
+bits from high to low with the still unchanged lower bits as controls.
+The borrowed-bit construction and terminal routing cost at most
+$2^7 S^4$ for the whole increment. Hence the new word has the
+claimed effect including the old address update. Adding the
+lengths of the ring, all scans, all branch blocks and this
+increment proves~\eqref{eq:stage}. Each operation other than the
+first ring is ordinary when all queries use ordinary letters.
+The tap assertion follows from the distinct valuations.
+\end{proof}
+
+\subsection{Reading the first word}
+
+For $p\ge20$ make the initial choice
+\begin{equation}\label{eq:root}
+ \begin{aligned}
+ &S=s(a),\qquad 32p\le S<96p,\qquad
+                  f(p)=10+\lceil7p/4\rceil,\\
+ &t=\lceil\log_2 f(p)\rceil,\qquad T=\lceil\log_2 S\rceil .
+ \end{aligned}
+\end{equation}
+Such $a$ exists uniquely since successive widths triple.
+In particular $S>p$, so even the address alone is too wide
+for the table layout in \eqref{eq:storage}. We read the first
+word directly from its structure.
+Appendix~\ref{app:capacity} shows $2a+5\le p$ and $T\le t+6$.
+Here $f(p)$ is a width for short numerical fields. Entire address
+comparisons can require all $S$ bits. The distinction between the
+two logarithms will be useful in the estimates.
+
+\begin{lemma}[The first reader]\label{lem:reader}
+Under~\eqref{eq:root}, $p\ge20$ and $0\le r<10M$, the six ordinary
+parts of Lemma~\ref{lem:seeds}(iii) admit the following branch
+and query bounds. Write
+\[
+     B_*=3\cdot2^{40}+2\cdot2^{34}+2^{24},\qquad
+     g(t)=\max\{\lceil5t/2\rceil,2t+6\}.
+\]
+Set $B=B_*$ and $H=19+g(t)$. The same seed list admits either query.
+\begin{equation}\label{eq:queries}
+\begin{array}{lll}
+ \text{Query implementation}&Q&\text{Use in Section~\ref{sec:dimensions}}\\\hline
+ \text{tree and conditional frames}&2+8\cdot4^H(2T+1)&20\le p<186\\
+ \text{ordinary letters only}&224(4S+1)4^H&p\ge186
+\end{array}
+\end{equation}
+Both work for every coloring. The tree version adds instructions
+outside the table dictionary and is used only to finish the construction.
+With ordinary queries the resulting word can itself be absorbed.
+For $p\ge510$ we may use the weaker allowances
+$B=2^{54}$, $H=19+4t$ and $Q=336(4S+1)4^H$.
+\end{lemma}
+
+\begin{proof}
+The exact address calculations and proofs of the counts follow in
+Appendix~\ref{app:decode}. We describe how they fit together.
+The part number is the full quotient by $2^{12p}$. A name is
+read by splitting the remainder into fields for a job, a local
+frame, a path in its conjunction, an elementary gate and a position
+within its routing word. For a lower carry the local wires must be
+taken in low, middle, upper order. The positions of later controls
+must be updated after earlier exchanges. For example, fetching
+the target at $Y_8$ to $Y_0$ moves a control initially at $Y_0$
+to $Y_8$. A decoder using the original position would read the
+wrong swap. The list accounts for every skipped pulse, unused gate
+slot and identity interval. It gives no enabled name for $R$ or
+$\nop$ and exactly the specified name once for any other entry.
+
+For each of three shear parts we spend six bits of branch count
+on sign, frame slot and wraparound choices. For a conjunction we
+spend ten bits on a permutation of six points and twelve on a gate
+slot. At most four more decisions fix the local truth table and
+the form of the wire locations, and eight bits suffice for all
+candidate physical names in a routing word. Thus each shear part
+costs at most $2^{6+22+12}$ branches. The two carry parts omit
+the first six bits, and the final NOT omits the permutation as
+well. Adding their costs gives $B_*$.
+We discard illegal candidates before building controlled gates.
+
+The parameter $H$ certifies a length. To condition a double
+transposition on three ports on either truth value of one branch
+test, at most $4\cdot4^H-2$ abstract frames suffice, each
+unconditional or controlled by one address bit. A formula of
+binary depth $H$ gives such a certificate. The shorter estimate
+also exploits deterministic scans. When splitting a scan in half,
+only one intermediate state is possible for a given input. Thus
+the conditional actions for different intermediate states can be
+concatenated, since at most one acts. This saves levels over
+combining the conditions by binary disjunction. We do not infer
+a formula depth of $19+g(t)$ from the shorter length certificate.
+
+Two such conditional double transpositions flip a prescribed
+register bit and return the others. With the fixed dictionary, each
+abstract frame can be implemented in $28(4S+1)$ letters, using
+a fourth borrowed port and tape rotations. This gives the factor
+224. When we can
+finish without another table, additional letters allow a shorter
+read. Move the requested clock bit to the root of a binary tree
+on the prefix, update three fixed ports conditional on this root,
+then retrace the path. The two paths cost at most $2T$ together.
+They permute only prefix wires, so the write to the ports in
+between cannot disturb restoration. Two outer swaps suffice
+to place the requested port at the first register position and
+return it. This proves the first row. Unlike the three trees in
+Section~\ref{sec:seed}, this tree serves to read the prefix while
+a frame acts on ports.
+
+Finally $B_*<2^{54}$, $g(t)\le4t$ since $t\ge6$, and $224\le336$.
+The weaker allowances therefore follow by monotonicity. We retain
+them to match the formula-depth proof of the infinite range in
+Lean. Section~\ref{sec:accounts} gives that separate accounting.
+\end{proof}
+
+\subsection{Reading later words}
+
+When a word of width $S=s(j)$ is to be absorbed by table, require
+$S+23+1\le p$. The fixed dictionary has at most 842939 names,
+allowing 23-bit tags. Install~\eqref{eq:storage} with ternary
+digits of the cell index given by the binary address bits, the
+tag bits and a marker 1, followed by zeros. The marker, as the
+highest nonzero digit, distinguishes widths. The tags distinguish
+names, so one can install the whole table, including the ring name,
+all identity entries and padding. For the ordinary branches
+enumerate each legal ordinary name once. The enabled list at an
+identity entry is now $[\nop]$.
+
+To move cell zero's contents to $\alpha$, interchange digits 0 and 1
+in each position where $\alpha$ has digit 1. We rotate each such
+position to the units place and back, reusing the same fixed wires.
+The resulting exchanges commute. XOR $\beta(i)$ into the low bit
+of every cell $i$ simultaneously, then undo the moves. Call this
+visit $J$ and the XOR from cell zero's low bit to the borrowed
+port $C$. Execute $J;C;J;C$. The two reads contribute
+$x\oplus\beta(\alpha)$ and $x$ for either original low bit $x$.
+All cells and the prefix are restored. Section~\ref{sec:table}
+proves the length bound $2^{20}S^2$. This gives the queries of
+Proposition~\ref{prop:step} under the current storage condition.
+
+A later table can store this new word because the entire list of
+names is determined before assigning colors. The interpretation of
+a read may depend on many colors, yet the identity for a step is
+valid for \emph{all} colors satisfying that step's table. Inducting
+on the strictly decreasing widths now imposes all conditions at
+once on disjoint sets of cells (Section~\ref{sec:onecolor}).
+Choose one such coloring. At that choice the last clocked word
+is Hamiltonian by~\eqref{eq:absorb} and Lemma~\ref{lem:clock}.
+If there are no tables any coloring suffices.
+
+\subsection{From a clocked word to one sparse map}
+
+A bound for a single instruction would leave a problem even with a
+short clock. An output may request different ports at different
+addresses. We factor each instruction so that the same small
+set of possible inputs works at \emph{every} address and during
+\emph{every} part of the factorization.
+
+\begin{lemma}[Eight phases]\label{lem:beats}
+Suppose a Hamiltonian clocked word has $w$ address bits and $b'$
+data bits, including any absorbed clocks. Assume each action at
+address $i$ factors in order as $A_i;B_i;C_i;D_i;E_i$. For each
+data output $j$ suppose one set $L_j$ of at most $d$ data positions,
+containing $j$, determines that output for all five actions at
+all addresses. Then there is a Hamiltonian map on $3+w+b'$ bits
+of maximum in-degree at most $3+w+d$.
+\end{lemma}
+\begin{proof}
+Use three bits for phase modulo eight, advancing at each update.
+Apply the five actions, hold twice, then advance the address while
+holding the data. See Figure~\ref{fig:beats}.
+\input{opening/beats}
+\FloatBarrier
+
+At phase zero one lap acts on every address and data state by
+one step of the clocked word. Lemma~\ref{lem:clock} then covers
+all phases. A data row reads at most the phase, address and $L_j$,
+including $j$ for all holds. Address rows use at most $3+w$ inputs
+and phase rows at most three.
+\end{proof}
+
+\paragraph{Why 21 data inputs suffice for the fixed alphabet.}
+We make two moves, apply the instruction in the new coordinates
+by conjugation, then undo the moves in reverse order.
+Place the 64 ports in an $8$ by $8$ square. Move up to three
+requested ports horizontally to distinct designated columns,
+then vertically to row zero. For these moves and their inverses
+a port sees just its row and column, at most 15 sources. Terminal
+gates now use six fixed sites at most, namely $Y_0,Y_1,Y_2$, the
+two bits at cell zero and the tape head when present. A single
+requested guard always arrives at $Y_0$.
+
+A cell is \emph{active} if its mask has at least two extra bits.
+Activity is fixed by the wiring. Liveness varies with the state.
+Here the ring may need four cell bits and sixteen mask inputs,
+leaving room for just one guard. In the first move for cell routing
+and triple exchanges, swap the two bits of each active cell with
+the first two extra bits assigned to it. These disjoint swaps form
+$\sigma$. Each partner is already a mask input. Since these letters
+fix the tape in the original coordinates, the middle action simply
+copies at each vacated cell position.
+
+The table bounds the union for all five actions. Write $\rho_i$
+for the first mask input of cell $i$, using a dummy if empty.
+The ring itself makes no move, so on a reserved edge $\rho_i$
+is the original port, possibly different from $Y_0$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+Output & Possible data sources & At most\\
+\midrule
+Port & row and column, six terminals & $15+6$\\
+Active cell $i$ & fixed guard, cells $i,i+1$, mask & $1+4+16$\\
+Inactive cell $i$ & self and $\rho_i$, cell $i+1$, terminals,
+                 routing, triple including cell $i$ & $2+2+6+5+6$\\
+Tape bit & self and partner, terminals, tape reflections,
+            moved routing and triple sources of the paired cell, if any & $2+6+2+5+6$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Routing uses two ring reflections, two reflections of digit
+positions and an interchange of units digits 0 and 1. Each triple
+has six bits. Apply $\sigma$ to every routing and triple source
+in the middle action, even in another cell. A paired tape bit
+therefore reads the moved sources for its partner. For an inactive
+cell the moved triple includes both bits of that cell, as needed
+by the ring. Each sum is 21. Proposition~\ref{prop:lists} checks
+the lists in the final layout, where earlier clocks occupy tape
+positions with fixed connections.
+
+\paragraph{When the alphabet changes.}
+Place each added letter in the center and set each of the four
+other actions to the identity. A tree adds at most three neighbors
+to a row. In the conditional reader each register row adds at most
+the other two ports and the fixed root. Thus either tree construction
+uses $d=21+3=24$. The grouped ring reads at most four cell bits
+and sixteen auxiliary bits, giving $d=21+20=41$.
+Section~\ref{sec:mixed} verifies these extensions. Every output now
+has a single truth table on the indicated bits. The program, masks
+and coloring are fixed in the wiring.

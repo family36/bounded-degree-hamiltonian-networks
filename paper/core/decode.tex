@@ -1,0 +1,597 @@
+\section{Reading the six ordinary parts}\label{app:decode}
+
+Assume $p\ge20$, $0\le r<10M$ and~\eqref{eq:root}. Use the word
+of~\eqref{eq:packed}. We give two bounds for its first reader,
+both valid throughout these hypotheses. The shorter bound uses
+the length of a conditional word directly. The other uses formula
+depth. All tests in the decoder have as input just the $S$ address
+bits, including those positions that must be zero for a particular
+part to be selected. They do not test the data on which a selected
+instruction will act. To check Lemma~\ref{lem:reader}, first see
+the field and cost summary in Section~\ref{sec:accounts}. The
+key point is that we charge for the very list that we execute.
+Lemma~\ref{lem:decoder} identifies the letter at each address.
+
+\subsection{What is being counted}\label{sec:cert}
+
+A branch is a fixed name paired with a Boolean predicate of the
+old address. At a given address retain the names of the true
+branches in order, including any repetitions. We will realize
+the following list, where $P_0(i)$ is the actual padded instruction.
+\begin{equation}\label{eq:hits}
+ \begin{cases}
+       [\,],&P_0(i)=R\text{ or }P_0(i)=\nop,\\
+       [P_0(i)],&\text{otherwise}.
+ \end{cases}
+\end{equation}
+A split into at most $2^d$ disjoint alternatives spends $d$ bits
+in the \emph{count} of branches. This is distinct from the cost
+of testing which alternative holds. Alternative predicates include
+membership in the specified domain. Any tests used only within
+a domain can be chosen arbitrarily off it, provided they are
+conjoined with the domain condition before any branch fires.
+Concatenating the lists for disjoint alternatives adds their
+lengths. A part known to give only $\nop$ or $R$ needs no branch.
+
+For the conditional words use a register of three bits. An abstract
+letter applies a frame to this register when a particular address
+bit is one, or unconditionally. The convention for a bit index
+outside $[0,S)$ is the constant one. A predicate has a certificate
+of level $h'$ if, for either prescribed truth value and for every
+frame on the register, one can choose a word of at most
+\[
+                          W(h')=4\cdot4^{h'}-2
+\]
+letters applying that frame exactly on the prescribed value. The
+word must work on every address and every incoming register. At
+level zero we require the predicate to be a constant or a signed
+literal. At higher levels we keep a Boolean formula for the
+predicate but impose no depth condition in this definition.
+
+Constants and signed literals have level zero. One conditional
+frame suffices for a positive literal, and appending an unconditional
+copy complements the result. Negation exchanges the two requested
+truth values. AND of two predicates of level $h'$ has level $h'+1$.
+Use their words with the two relabelings of Lemma~\ref{lem:frame},
+in right, left, right, left order. An unconditional copy suffices
+for the negative version, and $4W(h')+1\le W(h'+1)$. OR has the
+same bound by complementation. Balanced conjunctions or disjunctions
+of up to $2^d$ tests add $d$ levels. In particular binary formula
+depth, with negations moved to leaves, is always a sufficient level.
+A shorter proof of an execution bound need not provide a formula
+of that depth.
+
+\begin{lemma}[Deterministic scans]\label{lem:scans}
+Suppose a deterministic sequence of at most $2^t$ transitions on
+at most eight states has one-step tests of level $k$ for each
+fixed time, input state and output state. For any fixed starting
+and ending states the test for this entire transition has level
+$k+g(t)$ where
+\[
+              g(t)=\max\{\lceil5t/2\rceil,2t+6\}.
+\]
+Alternatively, if the one-step tests have formula depth $k$, the
+test has formula depth at most $k+4t$.
+\end{lemma}
+\begin{proof}
+Split a nontrivial interval into two halves with lengths differing
+by at most one. For each possible middle state $u$ combine the two
+tests from start to $u$ and $u$ to end. At most one middle state
+can pass the first test, by determinism. All words for the resulting
+conjunctions can therefore be concatenated, using the same output
+frame for all of them. A single unconditional copy at the end
+suffices to obtain the opposite polarity. If both half tests cost
+at most $L$, this costs at most $8\cdot4L+1$ for either polarity.
+Starting with $W(k)$, the length after $t$ divisions is bounded
+by $4\cdot4^k32^t-2$. Indeed replacing $L$ by $32L+1$ preserves
+this bound at the next exponent. Intervals of length zero use a
+constant test and length one uses the given transition. Now
+$32^t\le4^{g(t)}$. We round to a level only once, at the exit of
+the scan. The depth argument replaces concatenation by a binary
+OR of at most eight terms, adding three levels after the AND.
+It pays four levels per division.
+\end{proof}
+
+In the common accounting below use $G=g(t)$ for certified lengths
+or $G=4t$ for formula depth. The level in either case is the
+respective upper bound. Every subsequent Boolean operation obeys
+the same rules in both accounts. We have $t\ge6$ from $p\ge20$,
+so $g(t)\le4t$. Also $2T\le6+G$ by $T\le t+6$.
+These inequalities are useful because some tests must inspect all
+$S$ input positions, while others scan much shorter fields.
+
+\subsection{Address fields and comparisons}\label{sec:comparisons}
+
+Call a number a raw field if each of its bits is a constant or
+a signed address literal, including high bits. Restriction to a
+slice, division or multiplication by a fixed power of two, and
+taking a remainder modulo a power of two preserve this property.
+Equality to a fixed number, including the check that all higher
+bits vanish, costs at most $T$ levels. Combine the requirements
+on each individual input position first. If inconsistent they
+give false, and otherwise at most $S$ literals remain. For a
+comparison $u<c$ with a constant $c<2^S$, take the OR over the at
+most $S$ possible highest differing bits. Require equality above
+that bit and a smaller bit there, using the preceding conjunction
+bound. This costs at most $2T$. The case $c=2^S$ just tests the high
+bits. These rules apply to the full quotients below even before any
+shorter bounds have been established.
+
+Put $f=f(p)=10+\lceil7p/4\rceil$. We have
+\begin{equation}\label{eq:short}
+       128M<2^{f-2},\qquad b<13M,\qquad
+       2^h\le2b<26M,\qquad h\le f\le2^t .
+\end{equation}
+Indeed $3^4<2^7$, $M>64$, $r<10M$, and $h=\lceil\log_2 b\rceil$.
+An expression used for a position below will be a constant plus
+at most two signed raw fields, each $<2^{f-2}$ on its domain.
+Call this an affine expression. Constants may be negative.
+The two spare high bits permit scaling the raw summands by two or
+four when comparing with a routing offset.
+
+\begin{lemma}[Short comparison]\label{lem:short}
+A strict inequality involving a sum of at most four signed raw
+fields of $f$ bits and an arbitrary integer constant has level
+$6+G$. A weak inequality has the same bound, and equality has level
+$7+G$. These bounds hold on any domain where the individual field
+bounds apply.
+\end{lemma}
+\begin{proof}
+Use just the low $f$ bits, which gives the right fields on the
+domain. Write $D=2^f$. Complement the bits of each negative
+summand, adding its fixed correction $-(D-1)$ to the constant.
+Pad the list to four with zeros. We are left with a comparison
+$\sum u_i<C$ for four nonnegative fields. If $C\le0$ this is
+false. Otherwise set
+\[
+          a'=D-1-((C-1)\bmod D),\qquad
+          k=1+\lfloor(C-1)/D\rfloor .
+\]
+Since $C+a'=Dk$, it suffices to compare the final carry of adding
+the four fields and the constant $a'$ with $k$. Scan from low to
+high with carry initially zero. With five bits and an incoming
+carry in $\{0,\ldots,4\}$ the outgoing carry is again at most four.
+Induction on the processed digits gives the carry as the sum of
+the truncated summands divided by the current power of two,
+rounded down. At the last step return the truth value of the
+comparison in states 0 and 1. This uses at most five states and
+does not assume that the full sum fits in $f$ bits. For fixed
+incoming and outgoing state each transition is a Boolean function
+of four raw bits. Its truth table uses at most 16 terms with four
+literals each, of depth $4+2=6$. Apply Lemma~\ref{lem:scans}.
+Use integer shifts for weak inequalities and two inequalities for
+equality. This proves the bounds, including for comparisons of two
+affine expressions.
+\end{proof}
+
+\subsection{Decoding the actual lists}\label{sec:readfields}
+
+Use $D_0,U,V,I$ from~\eqref{eq:packed} and~\eqref{eq:units}. For
+an input address $i$ take the \emph{whole} quotient $q=\lfloor
+i/D_0\rfloor$ and remainder $y=i\bmod D_0$. These and all fields
+obtained below by cutting at fixed bit positions are raw. The table
+gives the nonidle index tests. Other positions within a part return
+$\nop$, including the padding between successive cut rows.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}c X X@{}}
+\toprule
+$q$ & Fields taken from $y$ & Required range and meaning\\
+\midrule
+0 & no further fields & $R$ at $y=0$ only\\
+1,6 & $j=\lfloor y/U\rfloor$ & $j<N$, fan or back job\\
+2 & $c=\lfloor y/(4^p U)\rfloor$,
+    $j=\lfloor y/U\rfloor\bmod4^p$ &
+    $c<M,\ j<N$, job in rewind row $c$\\
+3 & $j=\lfloor y/(4^h V)\rfloor$ & $j<N$, patch $j$\\
+4 & $j=\lfloor y/(4^h V)\rfloor$ & $j<b-2$, window $v=b-3-j$\\
+5 & $\lfloor y/V\rfloor$ & quotient zero, final NOT leaf\\
+$\ge7$ & no further fields & all idle\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The slot lengths come from Section~\ref{sec:aligned}. We keep
+right padding at every level. Lemma~\ref{lem:decoder} below
+checks how the successive divisions locate the actual letter.
+
+For $q=1,2,6$ the residue modulo $U$ splits from high to low as
+\[
+ \underbrace{\delta}_{1}\quad\underbrace{k}_{3}\quad
+ \underbrace{\rho}_{2h}\quad\underbrace{\iota}_{12}\quad
+ \underbrace{\pi}_{3}\quad\underbrace{o}_{2p+6}.
+\]
+These are the pulse, frame slot, leaf path, elementary gate slot,
+routing interval and offset. In parts 3 and 4 the bottom fields
+start at $\rho$ and in part 5 at $\iota$. Thus the subdivision is
+exact, since the last three fields have total width $2p+21$.
+
+For a shear in an open list require $\delta=0$. Split by the sign
+$\epsilon$, slot $k$, and two wrap bits
+\[
+     d=[c<j+1],\qquad e=[c<j] .
+\]
+Set $c=0$ for the open lists, where the wrap bits will be harmless.
+This spends $1+3+1+1=6$ bits. Slots 6 and 7 are idle, and otherwise
+the sign and slot determine the frame in Section~\ref{sec:localjobs}.
+The exact fields for the shear are as follows.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Part & Sign & Target & Source & Prefix length\\
+\midrule
+1 &$j\bmod2$&$N$&$j$&$M$\\
+2 &$\delta$&$c-j-1+dM$&$c-j+eM$&$c+\delta$\\
+6 &0&$N-1-j$&$N-j$&$M$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In part 2 the inverse pulse changes sign and increases the prefix
+length by one. The wrap corrections apply to integer differences
+before any truncation. Once the bits are fixed all three numerical
+columns are affine on their domains. The range checks on $q,c,j$
+and the active pulse bit combine at level at most $8+G$ by pairing
+four tests of level at most $6+G$. On that domain the wrap tests
+cost $6+G$ each by Lemma~\ref{lem:short}. Sign and frame slot use
+one bit and equality to a constant respectively. Combine the four
+split tests in a balanced tree and intersect with the range checks.
+This uses at most $10+G$ levels. In parts 3--5 the quotient and range
+tests alone suffice for this bound. The lower window $v$ is affine
+because its index is a single bounded raw field on the valid domain.
+
+\paragraph{Path and elementary gate slot.}
+The test index $J$ of a leaf has bit $j$ equal to the complement
+of bit $2j$ of $\rho$, $0\le j<h$, and zero higher bits. Thus
+$J$ is raw, and $J<2^h<26M$. For the frame, the relabelings
+in Lemma~\ref{lem:frame} precompose the current list of six
+points. To find the image of one final label, apply the relabelings
+to it from the \emph{last} choice back to the first. This scans bits
+$0,2,\ldots,2h-2$ of $\rho$ in that order, each 0 selecting the
+right turn, each 1 the left. The six-state scan has one-bit
+transition tests. By~\eqref{eq:short} and Lemma~\ref{lem:scans}
+one image test costs $G$ levels. All six together cost $G+3$.
+Enumerate the distinct permutations, at most $6!\le2^{10}$,
+and the $2^{12}$ choices of $\iota$. Testing $\iota$ costs $T$.
+Combine these two conditions first, then intersect with the
+previous domain. The resulting level is at most $11+G$.
+This spends $10+12=22$ bits in the count. For the final NOT
+there is just the 12-bit gate slot and no path.
+
+\subsection{Fixing the pins in at most four decisions}\label{sec:readpins}
+
+The preceding split fixes the frame and the slot in a local list
+of at most 2496 elementary gates. It remains to fix the two-bit
+truth table used in producing the list and specify each local
+wire by an affine expression. Use exactly the pins of
+Sections~\ref{sec:aligned} and~\ref{sec:six}. We detail the
+decisions to exhibit the uniform count.
+\begin{enumerate}[leftmargin=2em]
+\item For a shear, split first at $J<K$. On the auxiliary side
+      split by $J=0$ and $J=2$ to determine the dummy and borrowed
+      wires. The fourth decision is whether
+      $\lambda(J)<l$ or $\lambda(J)=t_0$, with $l$ the prefix
+      length and $t_0$ the target. The truth table then reads the
+      first pin or is constantly true. For the decision itself use
+      \[
+      \lambda(J)=
+      \begin{cases}
+      J+\lfloor J/2\rfloor+1,&J<64,\\
+      \lfloor J/16\rfloor+\lfloor J/32\rfloor+91,&J\ge64 .
+      \end{cases}
+      \]
+      The second line follows by substituting
+      $64+\lfloor(J-64)/16\rfloor$ into $\eta$. Both formulas are
+      affine. Inside each case the OR costs at most $8+G$ by
+      Lemma~\ref{lem:short}. A conditional choice of the two
+      predicates costs two further levels by OR of two ANDs.
+      It is part of the fourth test, so introduces no extra split.
+
+      On the other side let $i=J-K$. One further decision asks
+      simultaneously if $J<K+M$, $l>0$, $i\le l$, and $i$ differs
+      from both local cells. The first three comparisons use
+      at most $6+G$ each and the two disequalities at most $7+G$.
+      Group the first three together and the last two together
+      before the final AND. This fits $10+G$. The two pins are
+      now a specified cell pair with OR, or $z_0,z_1$ with true.
+      The borrowed bit is $z_2$.
+\item For a patch at $i$, split at $J<K$. On the unary side use
+      the two tests described below with pool start zero. On
+      the other side test $J<K+N$ and $J-K\ne i$ jointly.
+      If true, split by $J-K<i$ for the AND or OR table on the
+      indicated pair. If false use the entire pool with constant
+      true. At most three decisions are needed.
+\item For a lower window choose the pool start $a_0$ by $v<4$
+      and the unary or empty case by $J<v$. A unary test uses
+      $\xi_J$. For a pool beginning at $a_0$, decide
+      $J=a_0$ and $a_0\le J\le a_0+1$. The second pin is
+      $a_0+1$ or $a_0$ according to the first decision, and the
+      borrowed bit $a_0+2$ or $a_0+1$ according to the second.
+      This is exactly the ordered choice of the first two pool
+      members distinct from $J$. In the empty case the whole
+      pool is fixed. There are at most four decisions.
+\item The final NOT always has target $\xi_0$ in slot zero and
+      no other elementary gate.
+\end{enumerate}
+All these decisions have level at most $10+G$ on their domains.
+Each binary refinement intersects the current domain with a test or
+its negation, adding at most one level since the initial allowance
+is $11+G$. The final domain has level at most $15+G$, which we
+may raise to $18+G$. At a fixed alternative the elementary gate
+is determined before renaming the wires. If the slot is beyond
+the local list it is idle. Otherwise its ordered arguments are
+distinct on this domain. Each is specified either by an affine
+significance position or by a fixed plane and an affine cell
+index. The latter convention handles the last low bit without a
+discontinuous change of significance index. The only variable
+summands are bounded indices from the preceding splits, $J$ and
+their fixed shifts. The bounds in~\eqref{eq:short} apply to each.
+
+\paragraph{An order check.}
+In the list of Section~\ref{sec:six} take $p=48,r=0$ before choosing
+a dimension. In part 4 use $v=0$ and $\rho=0$. The $h=78$ right
+turns leave the frame unchanged since each uses the same permutation
+of order three. The empty test gives pins $Y_0,Y_1,Y_2,Y_6,Y_7$
+and borrowed bit $Y_8$. The first edge $10000\to11000$ starts by
+inverting $Y_2,Y_6,Y_7$. Slot 3 (from zero) then targets $Y_8$
+with controls $Y_0,Y_2$. Fetching the target to $Y_0$ moves the
+first control to $Y_8$, so interval 1 starts with a swap of
+$Y_1,Y_8$. Using middle, upper, low order would give $Y_2$ in
+place of $Y_8$ there. Changing just the pool to the first free
+pins would replace $Y_6$ by $Y_3$ in the target fetch of slot 1.
+
+\subsection{From moving arguments to a physical letter}\label{sec:readroute}
+
+Record each argument by a terminal $v_0$ and distance $d$.
+A port names itself with $d=0$. A tape site uses the head and
+its tape index. A cell bit uses its plane's terminal and its cell
+index. For any fixed terminal the following tests cost at most
+$k_0=9+G$ levels, the last two conditional on that terminal,
+\[
+       \text{terminal}=v_0,\qquad o=2d,\qquad o<4d+1 .
+\]
+To see this, use the significance intervals of
+Section~\ref{sec:route}. The high plane is
+$[K+N,b-1)$, the low plane $[K,K+N)\cup\{b-1\}$.
+The tape interval is $[64,K)$ and each port is a singleton.
+Their tests cost at most $8+G$. On a fixed terminal the distance
+is the significance position minus the base of its interval,
+except that the last low site $b-1$ has distance $N$.
+Thus one extra distinction at $b-1$ by the test for being strictly
+below it suffices. Plane-indexed cell arguments already give $d$
+directly.
+
+For either distance case, require the raw offset $o<2^f$.
+This costs $T$ and loses no valid hit or span since $d\le10M$
+and~\eqref{eq:short} holds. Within that condition a numerical
+test uses at most three streams, $o$ and the two signed streams
+of $d$ shifted by one or two positions. Lemma~\ref{lem:short}
+gives $7+G$ for equality and $6+G$ for the span. Combine the high-bit
+check and the case test first at level $7+G$, intersect with the
+numerical test at $8+G$, then take the OR of the two cases at
+$9+G$. This proves the three bounds. Merely ignoring high offset
+bits without checking them would falsely enable padded positions.
+
+For port $Y_u$ let $\mathsf{fetch}_u(o)$ denote the name at offset $o$.
+Missing operands and self-accesses give $\nop$ throughout. Otherwise
+\[
+\mathsf{fetch}_u(o)=
+\begin{cases}
+ \mathsf{SWAP}(Y_u,v_0) & o=2d,\\
+ \text{reflection }1-(o\bmod 2) &
+         v_0\text{ a nonport},\ o<4d+1,\ o\ne2d,\\
+ \nop & \text{otherwise}.
+\end{cases}
+\]
+Reflect the tape for the head and the ring for either cell terminal.
+The outward pairs are $(1,0)$, the inverse pairs $(0,1)$ starting
+at odd offset $2d+1$. For another port only the swap remains.
+Balance the terminal, parity, span and swap tests and allow one OR
+for the two planes. This gives level $k_0+3$ for a specified name.
+
+For a source site $s$ being exchanged with $Y_u$, another operand
+$t_0\ne s$ moves to $s$ if $t_0=Y_u$ and stays at $t_0$ otherwise.
+Thus any desired property of its new site is
+\[
+ ([t_0=Y_u]\wedge F(s))\ \vee\
+           ([t_0\ne Y_u]\wedge F(t_0)).
+\]
+This adds two levels to either test. For a Toffoli with target
+$d_0$ and controls $a_0,b_0$, apply the rule to both controls
+under $\sigma_0=(Y_0\,d_0)$. Their new sites $a_1=\sigma_0 a_0$
+and $b_1=\sigma_0 b_0$ remain distinct. Apply it again to $b_1$
+under $\sigma_1=(Y_1\,a_1)$.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Receiving port & Site to fetch & Port equality level & Visit test level\\
+\midrule
+$Y_0$ & $d_0$ & $k_0$ & $k_0+3$\\
+$Y_1$ & $a_1$ & $k_0+2$ & $k_0+5$\\
+$Y_2$ & $\sigma_1 b_1$ & $k_0+4$ & $k_0+7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third row needs no case split on the original control positions.
+For instance, if $d_0=Y_1$, $a_0=Y_0$ and $b_0=Y_2$, then
+$a_1=Y_1$ and the last two fetches are idle. Use the same tests
+for the return visits, in reverse order.
+
+Intersect these three tests with their interval conditions
+$\pi\in\{0,6\},\{1,5\},\{2,4\}$ respectively. The center needs
+$\pi=3$, $o=0$ and agreement with its fixed gate. The three
+intersections have levels at most $k_0+4,k_0+6,k_0+8$ and the
+center at most $k_0+2$. Combine by OR in the order center with
+port 0, then port 1, then port 2. This gives $k_0+9=18+G$,
+leaving one level to intersect with the domain already selected.
+The final upper bound is $19+G$.
+
+The ordered names $\mathsf{SWAP}(Y_u,v)$, four reflections and
+three central gates give at most $3\cdot67+4+3=208\le2^8$ candidates.
+Within each domain remove duplicate and illegal candidates. Neither
+$\nop$ nor $R$ occurs among them.
+
+\begin{lemma}[Exact decoding]\label{lem:decoder}
+For every $0\le i<2^S$ the enabled list for the direct reader
+is exactly~\eqref{eq:hits} for the physical word~\eqref{eq:packed},
+including all its internal and final padding.
+\end{lemma}
+\begin{proof}
+At each subdivision of a block, division by the slot length gives
+a unique child and an offset in that child. The invariant is that
+the chosen child begins at $i$ minus the current offset. Indeed,
+writing the previous offset as $jd+o$ for slot length $d$ moves
+the beginning forward by $jd$ and leaves offset $o$.
+The whole quotient in Section~\ref{sec:readfields} first separates
+part 0 and all quotients above 6. Neither can enable a branch.
+Within parts 1--6 the range tests discard the unused jobs, pulses
+and frames. The remaining tests partition each surviving domain
+by the actual path permutation, gate slot and pin decisions.
+Each refinement includes the preceding domain. Thus no choice made
+outside that domain can enable a second branch.
+
+For an occupied slot let $C(0)$ name its central gate and
+$C(o)=\nop$ for $o>0$. Using the updated sites above,
+Section~\ref{sec:aligned} gives the eight intervals
+\[
+\begin{array}{c|cccccccc}
+ \pi&0&1&2&3&4&5&6&7\\ \hline
+ \text{name}&\mathsf{fetch}_0(o)&\mathsf{fetch}_1(o)&\mathsf{fetch}_2(o)&C(o)&\mathsf{fetch}_2(o)&\mathsf{fetch}_1(o)&\mathsf{fetch}_0(o)&\nop
+\end{array}
+\]
+Return visits use the same ordered names. Unused slots are idle,
+but true padding \emph{tests} within a frame still select gates.
+At a nonidle ordinary position exactly its legal name passes on
+the unique domain. At idle and ring positions none passes. This
+proves list equality including multiplicity.
+\end{proof}
+
+\clearpage
+\subsection{The two accounts for the same address fields}\label{sec:accounts}
+
+For clarity the following table collects the input and cost of each
+step. The count column gives additional bits \emph{in the branch
+count}. The level column bounds the indicated predicate, including
+previous domain tests where they have been conjoined.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X r c@{}}
+\toprule
+Field & Inputs & Count & Level\\
+\midrule
+Part & full quotient $q$ & separate sums & $T$\\
+Shear range & $q,c,j,\delta$ & 0 & $8+G$\\
+Shear split & sign, $k$, two wrap tests on $c,j$ & 6 & $10+G$\\
+Carry range & $q$, tree or leaf index & 0 & $10+G$\\
+Path & bits $2j$ of $\rho$, one image at a time & 10 & $3+G$\\
+Slot and domain & preceding part, path if present, $\iota$ & 12 & $11+G$\\
+Pins & $J$, local indices, prefix, target and source & $\le4$ & $15+G$\\
+One argument & affine index, terminal, offset $o$ & 0 & $9+G$\\
+Actual visit & preceding exchanges, $\pi,o$ & 0 & $18+G$\\
+Name and domain & fixed candidate and visit test & 8 & $19+G$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The three shear parts each use at most $2^{6+22+12}$ branches.
+Patches and lower windows each use at most $2^{22+12}$ and the NOT
+part at most $2^{12+12}$. Concatenation in part order therefore
+uses at most $B_*=3\cdot2^{40}+2\cdot2^{34}+2^{24}$, each with
+a certificate of level $19+g(t)$.
+
+For the general depth account, give the last selection of pins
+and physical name an allowance of 23 count bits, sufficient since
+$4+8\le23$. Allow every ordinary part $6+22+23=51$ bits, and
+charge three additional bits for six parts. This gives $2^{54}$
+as an upper bound on branches. The predicates have binary formula
+depth at most $19+4t$ by using the depth alternative of
+Lemma~\ref{lem:scans} throughout. Unused allowance introduces no
+extra firing. The count of possible part indices is insufficient
+as a test of the part. High quotient bits must still be checked.
+The bounds hold for every $p\ge20$ with~\eqref{eq:root}.
+In particular the long-range calculation does not need a claim
+that the shorter execution certificate has the same syntactic
+depth.
+
+\subsection{Turning each predicate into a query}\label{sec:readers}
+
+A query must add the truth bit to any specified port $z$ and leave
+every other bit unchanged. Use the three-bit register with its first
+bit to be flipped. For $b'=0$ and then $b'=1$, choose the frame
+whose first four states, in order, are
+\[
+ (0,b',0),\quad(1,b',0),\quad(0,b',1),\quad(1,b',1).
+\]
+Complete the frame by $(0,1-b',0),(1,1-b',0)$. Under the same
+condition the pair flips the first bit and returns the other two.
+At level $H$ the two words together use at most
+$2W(H)=2(4\cdot4^H-2)\le8\cdot4^H$ abstract letters.
+The same proof works when the required truth value is false.
+The branch list uses the positive queries.
+
+\newpage
+\paragraph{Only the fixed alphabet.}
+Take the first register bit to be $z$ and choose three other
+distinct ports for the remaining two bits and one borrowed bit.
+A transposition of two three-bit patterns under a single positive
+bit $x$ uses at most 14 elementary operations before tape access.
+Swap a differing coordinate to the first place if necessary,
+use at most two CNOTs from that bit to make the other two
+coordinates agree on the pair, and at most two NOTs to make both
+one. Call the resulting register bits $A,B,C$ and borrow $v$.
+Use twice the pair
+\[
+                 v\gets v\oplus BC,\qquad
+                 A\gets A\oplus xv .
+\]
+This adds $xBC$ to $A$ and restores $v$ for either initial value.
+For a constant-one control use CNOT in the second operation.
+Undo the preparation, for a total of at most $5+4+5=14$.
+Conjugation exchanges just the prescribed endpoints. Thus 28
+operations suffice for a frame. Any use of a prefix bit as $x$
+can be performed by bringing it to the head with tape reflections,
+using the appropriate terminal gate, and reversing the reflections,
+in at most $4S+1$ letters. The cost for both register words is
+at most $224(4S+1)4^H$. This proves the ordinary query bound and,
+by $224\le336$, the general one. It works with every suffix,
+tap assignment and coloring.
+
+\paragraph{A tree for conditional reading.}
+Here the extra letters are allowed because no further absorption
+follows. Use a tree on the $S$ positions of the newly prefixed
+clock, again with parent $\lfloor j/2\rfloor$ at $j>0$. This use
+of a tree reads a bit while updating ports. It does not fetch
+the three operands of an elementary gate as in
+Section~\ref{sec:route}. The three register ports are fixed as
+$Y_0,Y_1,Y_2$. In addition to the single-edge swaps allow a
+conditional frame letter on these ports, controlled by the fixed
+tape root at position zero or by the constant one. For a requested
+address bit $j<S$, swap upwards from $j$ to the root, apply the
+frame letter, then retrace the path. There are at most $T$ edges
+since $S\le2^T$. Every visited site is in the prefix. For an
+out-of-range bit index use the constant-one version.
+
+To verify restoration even after a write, let $W_0$ be the
+forward permutation and $D_v$ the operation of writing an arbitrary
+triple $v$ on the three ports. Since $W_0$ permutes only nonport
+positions, $W_0^{-1}D_vW_0=D_v$ for every fixed $v$. For each input
+take $v$ to be the actual triple just produced at the root. The
+equality applies pointwise to this value, proving restoration of
+every nonport bit. Invertibility and preservation of the port
+values by the path alone would not give this conclusion if the path
+could use a port as a control for changing nonports. Here the
+swaps are unconditional. All subsequent letters see the original
+clock. Thus a conditional frame costs at most $2T+1$ letters.
+Each of the three port rows reads itself, the other two ports and
+the fixed root. For example with incoming triple $000$, changing
+the root from zero to one can give $100$ under the first frame
+above. Every other row uses itself and at most three tree
+neighbors across all extra letters, since frame letters copy those
+rows and edge swaps fix the ports.
+
+The two register words flip $Y_0$ conditionally. For $z\ne Y_0$
+swap $z,Y_0$ once before the two words and once after both.
+This conjugation works even for $z=Y_1,Y_2$ since the completed
+pair fixes the second and third register bits for all incoming
+values. For $z=Y_0$ no exchange is required. These two possible
+letters give the additive 2 in $2+8\cdot4^H(2T+1)$. They use
+ordinary terminal swaps, already in the fixed alphabet.
+Consequently each query bound in~\eqref{eq:queries} holds for
+every port, including the particular one chosen for the controlled
+operation in Appendix~\ref{app:absorb}. The list just counted,
+filtered for legality, is the one these queries implement.

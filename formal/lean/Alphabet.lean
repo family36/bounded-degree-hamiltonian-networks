@@ -200,8 +200,8 @@ theorem canonical_rows (V : Family Op) : RowLaw (canonical V) := by
   obtain ⟨⟨k,sz,t,he⟩,_⟩ := h
   exact Locality.rows ⟨machine sz t (fun u : Op => u),he⟩
 
-/-- Concrete alphabet and row bound supplied, not postulated.
-    There are still two substantive unproved compiler laws. -/
+/-- The concrete alphabet supplies the row bound.
+    This implication takes BaseLaw and StepLaw as hypotheses. -/
 theorem two_laws (V : Family Op) (C D : Nat) (hC : 1 ≤ C)
     (hb : BaseLaw C D 23 (canonical V))
     (hs : StepLaw dictionary D (canonical V)) :

@@ -1,7 +1,7 @@
 import Join
 
-/- Auxiliary projections, deliberately showing every quantifier.
-   These are implications; see the final file for their instantiation. -/
+/- Auxiliary projections, showing every quantifier.
+   AllDimensions instantiates these implications. -/
 namespace ReturnFocus.Plain
 open ClockCycle
 open ReturnFocus Bridge

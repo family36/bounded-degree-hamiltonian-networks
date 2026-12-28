@@ -1,0 +1,28 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.63cm,y=0.69cm,font=\small,
+ group/.style={decorate,decoration={brace,amplitude=4pt}},
+ cell/.style={draw=inkblue,line width=.55pt}]
+\foreach \y/\name in {2/Phase,1/Data,0/Clock}
+  \node[anchor=east] at (-.06,\y+.5) {\textbf{\name}};
+\draw[group] (0,3.16)--(5,3.16) node[midway,above=4pt]{Apply instruction at address \(i\)};
+\draw[group] (5.05,3.16)--(6.95,3.16) node[midway,above=4pt]{Hold};
+\draw[group] (7,3.16)--(8,3.16) node[midway,above=4pt]{Advance};
+\foreach \k in {0,...,7}
+ {\draw[cell,fill=inkblue!10] (\k,2) rectangle (\k+1,3) node[midway]{\(\k\)};}
+\foreach \k/\op in {0/A,1/B,2/C,3/D,4/E}
+ {\draw[cell] (\k,1) rectangle (\k+1,2) node[midway]{\(\op_i\)};}
+\foreach \k in {5,...,7}
+ {\draw[cell,fill=black!4] (\k,1) rectangle (\k+1,2) node[midway]{\(\mathrm{id}\)};}
+\draw[cell] (0,0) rectangle (7,1) node[midway]{Address stays at \(i\)};
+\draw[cell,fill=sea!9] (7,0) rectangle (8,1) node[midway]{\(i+1\)};
+\draw[thick,-{Stealth[length=5pt]},draw=inkblue] (7.5,-.06)--(7.5,-.56)--(.5,-.56)--(.5,-.06);
+\node[fill=white,inner sep=3pt] at (4,-.56) {Return to phase 0 at the next address};
+\end{tikzpicture}
+\caption{One step of the original clocked network takes eight
+updates from phase 0. Columns give the current phase and the actions
+on data and clock. The phase always advances modulo 8 and the address
+wraps modulo \(2^w\). For an added instruction only \(C_i\) acts on
+the data, with each of the other four actions set to the identity.}
+\label{fig:beats}
+\end{figure}

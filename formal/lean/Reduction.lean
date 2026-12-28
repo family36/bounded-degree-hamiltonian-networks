@@ -67,9 +67,9 @@ theorem seed_law {V : Family Op} {C D : Nat} (hC : 16 ≤ C)
   rw [← width_eq p r]
   exact ⟨_,hv,hx⟩
 
-/-- Two open *local* code generation tasks, not assumed global orbit,
-    locality, common ROM existence, schedule or resource closure.
-    In a full proof, V must encode the real layout and decoding invariant. -/
+/-- Two local code generation hypotheses suffice for this reduction.
+    They leave the orbit, locality, ROM, schedule and resources to the proof.
+    V must encode the physical layout and decoding invariant. -/
 theorem remaining (V : Family Op) (C D : Nat) (hC : 16 ≤ C)
     (seed : SeedPieces V C D)
     (stage : PlanLaw dictionary D (tracked V)) :

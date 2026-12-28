@@ -1,0 +1,246 @@
+\section{Covering all dimensions}\label{sec:dimensions}
+
+Write $w$ for the last main clock width and $u$ for the sum of
+\emph{all} main clock widths, both excluding the three phase bits.
+The $u-w$ absorbed bits now count as data in Lemma~\ref{lem:beats},
+\[
+                   b'=2M+64+r+(u-w).
+\]
+Only $w$ enters the input estimate in full. Thus
+\begin{equation}\label{eq:widthdegree}
+    n=3+u+2M+64+r,\qquad d(F_n)\le3+w+d .
+\end{equation}
+The input allowance $d$ is 21, 24 or 41 as established in
+Section~\ref{sec:compile}.
+
+\subsection{One main clock}
+
+For $1\le n\le159$ simply increment the $n$-bit state modulo
+$2^n$. Each output uses at most $n$ inputs. In the next two
+ranges we choose $p$ by the following starting dimensions.
+\[
+\begin{array}{c|rrrrr}
+ p&2&3&4&5&6\\\hline
+ w&75&75&75&100&100\\
+ 3+w+2\cdot3^p+64&160&196&304&653&1625
+\end{array}
+\]
+Each range ends one below the next start. The last ends at
+$n=8750$. Here $u=w$. Set $r$ by~\eqref{eq:widthdegree}
+after choosing the column. The ranges in Section~\ref{sec:small-fit}
+show $0\le r<10M$ and $64+r\le16M$ for every column, and both
+logical and physical lengths in~\eqref{eq:lowcost} fit $2^w$.
+Thus Lemma~\ref{lem:seeds}(i) supplies a cyclic product, and
+Lemmas~\ref{lem:clock} and~\ref{lem:beats} supply the full map.
+The bounds with $d=41$ are $3+75+41=119$ and $3+100+41=144$.
+
+For the rest of the proof write $A(p)=4\cdot3^p+3$. For any
+$n\ge A(7)=8751$ there is a unique $p\ge7$ such that
+\begin{equation}\label{eq:interval}
+         A(p)\le n<A(p+1),\qquad
+                     \text{equivalently}\quad 4M\le n-3<12M.
+\end{equation}
+At a given $p$ we select widths using estimates valid
+\emph{uniformly} for $0\le r<10M$. This avoids making the
+width choice depend on a remainder still to be determined.
+
+When $7\le p\le19$ take $u=w=126$. The lengths $M,M,r$ of the
+three columns are below $2^{34}$, and both bounds of
+\eqref{eq:treecost} fit $2^{126}$ by Section~\ref{sec:small-fit}.
+Lemma~\ref{lem:seeds}(ii) thus applies. We use just one main clock
+again, with the mixed alphabet of the three trees. The degree
+bound becomes $3+126+24=153$.
+
+\subsection{One or two absorptions}
+
+For $p\ge20$ take the first width $S=s(a)$ from~\eqref{eq:root}.
+Throughout this section $S$ denotes that initial width. In later
+applications of~\eqref{eq:stage} we substitute the current width
+$s(j)$ for its first argument.
+Section~\ref{sec:root-fit} verifies the bounds on $a,t,T$ and
+the space for all seven blocks of~\eqref{eq:packed}. The taps are
+initially free and $2a+5\le p$. In particular these statements
+apply already at $p=20$, where $a=6$, $S=1458$ and $2a+5=17$.
+We have a seed by Lemma~\ref{lem:seeds}(iii) and the tests of that
+same seed by Lemma~\ref{lem:reader}. Use Proposition~\ref{prop:step}
+for the first absorption.
+
+\paragraph{Stop after the first absorption when $20\le p\le185$.}
+Here $S\le13122$, $t\le9$, $T\le14$ and $H=19+g(t)\le43$.
+The first query implementation of~\eqref{eq:queries} is available.
+Section~\ref{sec:first-fit} gives
+\[
+     \mathcal L\bigl(S,B_*,2+8\cdot4^H(2T+1)\bigr)<2^{137}.
+\]
+Consequently we can take $w=137<S$ and $u=S+137$. No table is
+needed. The shorter clock executes the word with the tree reader
+whose extra inputs were counted in Section~\ref{sec:compile}.
+This gives the largest of our estimates,
+\[
+                       3+137+24=164.
+\]
+
+\paragraph{Use one table when $186\le p\le509$.}
+A further absorption becomes possible using the table at width
+$s(4)=162$. We must now use the ordinary implementation of the
+first queries so that the resulting word has the fixed dictionary.
+Here $S\le39366$, $t\le10$ and $H\le45$. By
+Section~\ref{sec:first-fit},
+\[
+       \mathcal L\bigl(S,B_*,224(4S+1)4^H\bigr)
+                          <2^{158}\le2^{162}.
+\]
+Pad that list to width $162$, including the extra identity
+addresses. It has exactly one $R$ at address zero and an
+ordinary tail. Its action is on the enlarged layout with the
+$S$ absorbed bits and their new taps. Store the names of this
+same padded list. Since $a\ge6$, exponent 4 is still free,
+$2\cdot4+5\le p$ and $162+23+1=186\le p$. The table absorption
+uses the interpretation just constructed, including those taps.
+
+At exponent 4 the table cost~\eqref{eq:tablecost} is bounded
+by $2^{44+7(2\cdot4+1)}=2^{107}$, as proved in
+Section~\ref{sec:table-fit}. We use a common final width of 121
+for table exponents 4 and 5. The estimate at exponent 5 gives
+$44+7(2\cdot5+1)=121$ bits. Here 107 would suffice, so we
+pad with identities to width $121<162$. Now $u=S+162+121$.
+The final word has only fixed-alphabet letters, so the degree
+bound becomes $3+121+21=145$.
+
+\begin{table}[htbp]
+\centering
+\caption{The change at the first possible 162-bit table. Within
+each column $M=3^p$. Widths are listed in construction order.
+The last row is the full possible interval of extra bits at that
+$p$ after reserving the clocks.}\label{tab:switch}
+\medskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & $p=185$ & $p=186$\\
+\midrule
+$(a,S)$ & $(8,13122)$ & $(8,13122)$\\
+$(f(p),t,T,H)$ & $(334,9,14,43)$ & $(336,9,14,43)$\\
+First reader & tree and frames & ordinary letters\\
+Main clock widths & $13122,137$ & $13122,162,121$\\
+Digits for width 162 & $186>185$ & $186=186$\\
+Absorbed bits $u-w$ & 13122 & 13284\\
+Total width $u$ & 13259 & 13405\\
+Final width $w$ & 137 & 121\\
+Input bound & $3+137+24$ & $3+121+21$\\
+$r$ & $[2M-13323,10M-13324]$ & $[2M-13469,10M-13470]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:switch} shows the two jobs of width 162. It fits
+the first compiled word and has the right form for another
+absorption. Our addressing rule uses the marker even for one
+table, exhausting all digits at $p=186$. A different coding
+might allow an earlier switch.
+
+\FloatBarrier
+\subsection{Arbitrarily many absorptions}
+
+For $p\ge510$ use the weaker allowances in Lemma~\ref{lem:reader}.
+Section~\ref{sec:tail-fit} proves
+\[
+ \mathcal L\bigl(S,2^{54},336(4S+1)4^{19+4t}\bigr)
+     \le 2^{105+T+8t}\le 2^{s(d_0)}
+\]
+where, in this range only, $d_0=5$ for $a=9,10$ and $d_0=a-6$ for $a\ge11$.
+The same estimates give $5\le d_0<a$, $3s(d_0)\le S$ and
+$s(d_0)+24\le p$. Thus the first absorption yields a word of
+width $s(d_0)$ in the fixed alphabet with room for a table.
+Its required tap classes are free since their exponent is
+strictly smaller than $a$.
+
+The table rule in both ranges is to continue at width $s(j-1)$
+for $j>5$ and finish at width 121 for $j=4,5$. The bound is
+\[
+ \mathcal L\bigl(s(j),842939,2^{20}s(j)^2\bigr)
+              \le 2^{44+7(2j+1)} .
+\]
+The exponent on the right is at most $s(j-1)$ for $j>5$ and is
+121 at $j=5$. The inequalities $2j+5\le p$ and $s(j)+24\le p$
+continue to hold as $j$ decreases. Proposition~\ref{prop:step}
+gives the ordered list, correct interpreter and free lower tap
+classes for the next step. Induction down to exponent 5 therefore
+justifies the whole chain. It never visits exponent 4, which
+is used only in the preceding range.
+
+All main clock widths strictly decrease, so the simultaneous
+storage argument of Section~\ref{sec:onecolor} applies through
+the final step. Here
+\[
+     u=S+\sum_{j=5}^{d_0}s(j)+121<2S,\qquad w=121 .
+\]
+Indeed the sum including 121 is less than $2s(d_0)$ by the
+geometric growth of $s$. The final word again uses the fixed
+alphabet and gives $3+121+21=145$ in every dimension of this range.
+For example, from $p=509$ to $510$ the table width changes from
+162 to 486. This raises $u$ from $39\,649$ to $39\,973$ while
+$w$ stays at 121 (Section~\ref{sec:table-fit}).
+
+\subsection{Filling the remaining positions}
+
+We finish the dimension check for~\eqref{eq:interval}.
+The widths have all been selected independently of $r$. For
+$7\le p<20$ we have $u+64=190\le2M$. For $p\ge20$ all three
+schedules give $u<2S<192p\le M$, so again $u+64\le2M$.
+Set
+\[
+ r=n-3-u-2M-64,\qquad
+       0\le2M-u-64\le r\le10M-u-65<10M .
+\]
+There is space for the standard mask since
+$10M<16(2M/3-64)$ for $p\ge7$. This proves all hypotheses on
+the suffix. Section~\ref{sec:fill-fit} verifies the inequalities
+and endpoints. For each $p$ the $8M$ choices of $r$ give the
+$8M$ consecutive dimensions up to $A(p+1)-1$. The next exponent
+starts at the next integer, even when its clock schedule changes.
+
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds by dimension, both endpoints included.
+Seed refers to Lemma~\ref{lem:seeds}. The readers use
+Lemma~\ref{lem:reader}, then Section~\ref{sec:table} for each table.
+In $3+w+d$, the data allowance $d$ includes the output itself.}
+\label{tab:dimensions}
+\medskip
+\begin{tabular}{@{}llcll@{}}
+\toprule
+Dimension $n$ & Main clock widths & Seed & Readers & Bound on $d(F_n)$\\
+\midrule
+$1\le n\le159$ & none & -- & -- & $n$\\
+$160\le n\le652$ & $75$ & \hyperref[lem:seeds]{(i)} & -- & $3+75+41=119$\\
+$653\le n\le8750$ & $100$ & \hyperref[lem:seeds]{(i)} & -- & $3+100+41=144$\\
+$8751\le n\le A(20)-1$ & $126$ & \hyperref[lem:seeds]{(ii)} & -- & $3+126+24=153$\\
+$A(20)\le n\le A(186)-1$ & $S,137$ & \hyperref[lem:seeds]{(iii)} & \hyperref[lem:reader]{tree} & $3+137+24=\mathbf{164}$\\
+$A(186)\le n\le A(510)-1$ & $S,162,121$ & \hyperref[lem:seeds]{(iii)} & \hyperref[lem:reader]{ordinary}, \hyperref[sec:table]{table} & $3+121+21=145$\\
+$A(510)\le n$ & $S,s(d_0),\ldots,s(5),121$ & \hyperref[lem:seeds]{(iii)} & \hyperref[lem:reader]{ordinary}, \hyperref[sec:table]{tables} & $3+121+21=145$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose the appropriate row of Table~\ref{tab:dimensions}. For
+the first row binary increment suffices. In every other row
+Proposition~\ref{prop:seed} and Lemma~\ref{lem:seeds} give a
+cyclic product on the initial data. For each reader in that row,
+use Proposition~\ref{prop:step} with the one coloring chosen for
+the whole sequence. Lemma~\ref{lem:clock} and~\eqref{eq:absorb} give
+a Hamiltonian clocked word on $n-3$ bits. Apply
+Lemma~\ref{lem:beats} to that very word and coloring with the
+common input sets in Appendix~\ref{app:phases}. This yields one
+fixed synchronous map on $n$ bits having both the required orbit
+and the row bound in the table. The largest bound is 164.
+Both ranges beginning at or above $A(186)$ give 145.
+\end{proof}
+
+It follows that $d_{\min}(n,2)\le164$ in all positive dimensions,
+which rules out divergence. Also
+$0\le d_{\min}(n,2)/n\le164/n\to0$, ruling out even an eventual
+positive linear lower bound. These are existence estimates.
+The changes of row in Table~\ref{tab:dimensions} describe choices
+of construction and give no assertion of jumps in the minima.
